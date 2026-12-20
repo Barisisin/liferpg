@@ -11,8 +11,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="LifeRPG">
   <meta name="theme-color" content="#0f1c1e">
-  <link rel="icon" type="image/png" href="icon.jpeg">
-<link rel="apple-touch-icon" sizes="180x180" href="icon.jpeg">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
 
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Quicksand:wght@500;600;700&display=swap');
@@ -168,6 +168,7 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 12px;
+      gap: 8px;
     }
 
     .card-title {
@@ -179,6 +180,16 @@
       display: flex;
       align-items: center;
       gap: 6px;
+    }
+
+    .slot-counter {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 700;
+      background: var(--bg-card-inner);
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     /* Karakter Hero */
@@ -367,43 +378,139 @@
       cursor: pointer;
     }
 
-    /* Durumlar (Buff / Debuff) */
+    /* Gelişmiş Durum Kartları (Buff / Debuff) */
     .status-list {
       display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .status-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+
+    .status-card:active {
+      transform: scale(0.99);
+    }
+
+    .status-card.buff {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(13, 35, 34, 0.9));
+      border: 1px solid rgba(52, 211, 153, 0.45);
+    }
+
+    .status-card.debuff {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.18), rgba(34, 18, 22, 0.9));
+      border: 1px solid rgba(248, 113, 113, 0.45);
+    }
+
+    .status-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .status-top-line {
+      display: flex;
+      align-items: center;
       flex-wrap: wrap;
       gap: 6px;
     }
 
-    .status-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 999px;
+    .status-tag {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 5px;
+      letter-spacing: 0.4px;
     }
 
-    .status-chip.buff {
-      background: var(--green-bg);
-      border: 1px solid rgba(52, 211, 153, 0.45);
+    .buff .status-tag {
+      background: rgba(52, 211, 153, 0.25);
       color: #6ee7b7;
     }
 
-    .status-chip.debuff {
-      background: var(--red-bg);
-      border: 1px solid rgba(248, 113, 113, 0.45);
+    .debuff .status-tag {
+      background: rgba(248, 113, 113, 0.25);
       color: #fca5a5;
     }
 
+    .status-name {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .status-dur {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.35);
+      color: var(--gold);
+      border: 1px solid rgba(224, 185, 86, 0.28);
+    }
+
+    .status-habit {
+      font-size: 10px;
+      font-weight: 800;
+      color: #fde047;
+    }
+
+    .status-sub-line {
+      margin-top: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 11px;
+    }
+
+    .effect-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: rgba(0, 0, 0, 0.3);
+    }
+
+    .effect-pill.pos { color: var(--green); }
+    .effect-pill.neg { color: var(--red); }
+
+    .cure-hint {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
     .status-remove {
-      background: none;
+      background: rgba(255, 255, 255, 0.08);
       border: none;
-      color: inherit;
-      font-size: 14px;
+      color: var(--text-muted);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      font-size: 16px;
       cursor: pointer;
+      flex-shrink: 0;
       line-height: 1;
-      padding: 0 2px;
+    }
+
+    .net-effect-bar {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg-card-inner);
+      border: 1px dashed var(--gold-soft);
+      font-size: 11px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
     }
 
     /* Sekmeler */
@@ -487,11 +594,35 @@
       font-size: 18px;
     }
 
+    .stat-name-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
     .stat-name {
       font-size: 13px;
       font-weight: 800;
       color: var(--text-main);
       letter-spacing: 0.4px;
+    }
+
+    .stat-active-mod {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+
+    .stat-active-mod.pos {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    .stat-active-mod.neg {
+      background: var(--red-bg);
+      color: var(--red);
     }
 
     .stat-sub {
@@ -609,6 +740,25 @@
       font-family: inherit;
       font-weight: 700;
       font-size: 13px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-main);
+      background: var(--bg-card-inner);
+      border: 1px solid var(--gold-dim);
+      padding: 9px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--gold);
     }
 
     .btn-primary {
@@ -749,6 +899,17 @@
       font-weight: 700;
     }
 
+    .log-status-note {
+      margin-top: 6px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(224, 185, 86, 0.08);
+      border: 1px solid rgba(224, 185, 86, 0.2);
+      font-size: 10.5px;
+      color: #f3dfaa;
+      line-height: 1.4;
+    }
+
     /* Alt Navigasyon */
     .bottom-nav {
       position: fixed;
@@ -843,7 +1004,7 @@
       line-height: 1;
     }
 
-    /* Toast & Seviye Bildirimi */
+    /* Toast */
     .toast {
       position: fixed;
       top: calc(env(safe-area-inset-top, 0px) + 18px);
@@ -879,7 +1040,7 @@
       color: var(--text-muted);
       font-style: italic;
       text-align: center;
-      padding: 10px 4px;
+      padding: 8px 4px;
     }
   </style>
 </head>
@@ -899,7 +1060,7 @@
 
     <!-- Başlık -->
     <header class="brand-header">
-      <h1 class="brand-title">LIFERPG</h1>
+      <h1 class="brand-title">LifeRPG</h1>
       <div class="brand-sub">Yaşam Sistemi</div>
     </header>
 
@@ -953,15 +1114,19 @@
       </div>
     </section>
 
-    <!-- Aktif Durumlar -->
+    <!-- Aktif Durumlar (Buff & Debuff Motoru) -->
     <section class="card">
       <div class="card-header">
-        <div class="card-title">✦ Aktif Durumlar (Buff & Debuff)</div>
+        <div class="card-title">
+          <span>✦ Aktif Durumlar</span>
+          <span class="slot-counter" id="statusSlotCounter">0 / 5</span>
+        </div>
         <button type="button" class="btn-pill" style="padding:4px 10px;font-size:11px;" onclick="toggleStatusModal()">+ Ekle</button>
       </div>
       <div id="statusContainer" class="status-list">
-        <p class="empty-note">Henüz aktif durum yok. Günlük girişlerle oluşacak.</p>
+        <p class="empty-note">Henüz aktif durum yok. Süreli durumlar günü dolunca otomatik silinir.</p>
       </div>
+      <div id="netEffectBar" class="net-effect-bar" style="display:none;"></div>
     </section>
 
     <!-- Sekme Çubuğu -->
@@ -1000,7 +1165,7 @@
         <div class="benchmark-box">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
             <span style="font-size:10px;font-weight:800;color:var(--gold);text-transform:uppercase;">Bu Seviyedeki Beklenti</span>
-            <span style="font-size:10px;color:var(--text-muted);" id="expOffsetLabel">Kalibrasyon: 0</span>
+            <span style="font-size:10px;color:var(--text-muted);" id="expOffsetLabel">Kalibrasyon: Standart</span>
           </div>
           <div id="expBenchmarkText"></div>
           <div class="calib-row">
@@ -1053,13 +1218,15 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">Stat Değişimleri (± Puan)</label>
+          <label class="form-label">Bugünün Stat Değişimleri (± Puan)</label>
           <div id="statChangeInputs" class="mod-grid"></div>
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="entryStatus">Durumlar (Virgülle ayır)</label>
-          <input type="text" id="entryStatus" class="input" placeholder="[BUFF] Odak Patlaması, [DEBUFF] Uyku Borcu">
+          <label class="checkbox-row">
+            <input type="checkbox" id="applyStatusEffectsToggle" checked>
+            <span id="applyEffectsLabel">Aktif Buff/Debuff etkilerini bugüne otomatik uygula</span>
+          </label>
         </div>
 
         <div class="form-group">
@@ -1122,25 +1289,69 @@
     </div>
   </div>
 
-  <!-- MODAL: DURUM EKLE -->
+  <!-- MODAL: DURUM EKLE (SÜRELİ / ŞARTLI + STAT ETKİSİ) -->
   <div id="statusModal" class="modal-backdrop" onclick="backdropClose(event, 'statusModal')">
     <div class="modal-box">
       <div class="modal-head">
         <h3 class="modal-title">Durum Etkisi Ekle</h3>
         <button type="button" class="close-btn" onclick="toggleStatusModal()">&times;</button>
       </div>
-      <div class="form-group">
-        <label class="form-label" for="statusType">Tür</label>
-        <select id="statusType" class="select">
-          <option value="BUFF">BUFF (Olumlu Etki)</option>
-          <option value="DEBUFF">DEBUFF (Olumsuz Etki)</option>
-        </select>
+
+      <div class="grid-2 form-group">
+        <div>
+          <label class="form-label" for="statusType">Tür</label>
+          <select id="statusType" class="select" onchange="syncDefaultEffectSign()">
+            <option value="BUFF">BUFF (Olumlu)</option>
+            <option value="DEBUFF">DEBUFF (Olumsuz)</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="statusMode">Yaşam Döngüsü</label>
+          <select id="statusMode" class="select" onchange="toggleDurationField()">
+            <option value="timed">Süreli (Otomatik Silinir)</option>
+            <option value="conditional">Şartlı (Tedavi Bekler)</option>
+          </select>
+        </div>
       </div>
+
       <div class="form-group">
         <label class="form-label" for="statusName">Durum Adı</label>
-        <input type="text" id="statusName" class="input" placeholder="Örn: Odak Patlaması, Uyku Borcu">
+        <input type="text" id="statusName" class="input" placeholder="Örn: Uyku Borcu, Odak Patlaması">
       </div>
-      <button type="button" class="btn-primary" onclick="submitStatus()">Durumu Ekle</button>
+
+      <div class="form-group" id="statusDaysGroup">
+        <label class="form-label" for="statusDays">Kaç Gün Aktif Kalsın?</label>
+        <select id="statusDays" class="select">
+          <option value="1">1 Gün (Yarın etki edip silinir)</option>
+          <option value="2" selected>2 Gün</option>
+          <option value="3">3 Gün</option>
+          <option value="5">5 Gün</option>
+        </select>
+      </div>
+
+      <div class="form-group" id="statusCureGroup" style="display:none;">
+        <label class="form-label" for="statusCureHint">Kaldırma / Tedavi Şartı</label>
+        <input type="text" id="statusCureHint" class="input" placeholder="Örn: 7.5+ saat uyku veya yöneticiyle konuşma">
+      </div>
+
+      <div class="grid-2 form-group">
+        <div>
+          <label class="form-label" for="statusTargetStat">Etkilediği Stat</label>
+          <select id="statusTargetStat" class="select"></select>
+        </div>
+        <div>
+          <label class="form-label" for="statusEffectVal">Günlük Etki</label>
+          <select id="statusEffectVal" class="select">
+            <option value="1">+1 Puan / Gün</option>
+            <option value="2">+2 Puan / Gün</option>
+            <option value="-1">-1 Puan / Gün</option>
+            <option value="-2">-2 Puan / Gün</option>
+            <option value="0">Sadece Görsel (0)</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" onclick="submitStatus()">Durumu Aktif Et</button>
     </div>
   </div>
 
@@ -1344,6 +1555,19 @@
           .replace(/'/g, '&#39;');
       }
 
+      function slugify(str) {
+        return String(str || '')
+          .replace(/İ/g, 'i').replace(/I/g, 'i').replace(/ı/g, 'i')
+          .replace(/Ş/g, 's').replace(/ş/g, 's')
+          .replace(/Ğ/g, 'g').replace(/ğ/g, 'g')
+          .replace(/Ü/g, 'u').replace(/ü/g, 'u')
+          .replace(/Ö/g, 'o').replace(/ö/g, 'o')
+          .replace(/Ç/g, 'c').replace(/ç/g, 'c')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '_')
+          .replace(/^_+|_+$/g, '');
+      }
+
       function showToast(msg) {
         var el = document.getElementById('toast');
         el.textContent = msg;
@@ -1351,7 +1575,87 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () {
           el.classList.remove('show');
-        }, 2800);
+        }, 3000);
+      }
+
+      function normalizeStatKey(rawKey) {
+        if (!rawKey) return null;
+        if (STATS_CONFIG[rawKey]) return rawKey;
+        var up = String(rawKey).trim().toUpperCase();
+        if (STATS_CONFIG[up]) return up;
+        var map = {
+          "ZIHIN": "ZİHİN",
+          "IRADE": "İRADE",
+          "BAGLAR": "BAĞLAR",
+          "VIZYON": "VİZYON",
+          "COCUKSU RUH": "ÇOCUKSU RUH",
+          "COCUKSU_RUH": "ÇOCUKSU RUH"
+        };
+        return map[up] || null;
+      }
+
+      /* Eski düz metin veya yeni obje formatındaki durumları standartlaştırır */
+      function normalizeStatusItem(raw) {
+        if (!raw) return null;
+        if (typeof raw === 'string') {
+          var upper = raw.toUpperCase();
+          var isDebuff = upper.indexOf('DEBUFF') !== -1;
+          var cleanName = raw.replace(/^\s*\[(BUFF|DEBUFF)\]\s*/i, '').replace(/^(BUFF|DEBUFF)\s*:\s*/i, '').trim();
+          if (!cleanName) return null;
+          return {
+            id: slugify(cleanName),
+            name: cleanName,
+            type: isDebuff ? 'DEBUFF' : 'BUFF',
+            mode: 'timed',
+            daysLeft: 2,
+            cureHint: '',
+            effects: {},
+            activeDays: 0
+          };
+        }
+
+        var name = String(raw.name || '').trim();
+        if (!name) return null;
+        var type = String(raw.type || 'BUFF').toUpperCase() === 'DEBUFF' ? 'DEBUFF' : 'BUFF';
+        var mode = raw.mode === 'conditional' || raw.daysLeft === null ? 'conditional' : 'timed';
+        var daysLeft = mode === 'timed' ? Math.max(1, Number(raw.daysLeft) || 1) : null;
+
+        var effects = {};
+        if (raw.effects && typeof raw.effects === 'object') {
+          Object.keys(raw.effects).forEach(function (k) {
+            var nk = normalizeStatKey(k);
+            var val = Number(raw.effects[k]) || 0;
+            if (nk && val !== 0) effects[nk] = val;
+          });
+        }
+
+        return {
+          id: raw.id ? slugify(raw.id) : slugify(name),
+          name: name,
+          type: type,
+          mode: mode,
+          daysLeft: daysLeft,
+          cureHint: String(raw.cureHint || '').trim(),
+          effects: effects,
+          activeDays: Number(raw.activeDays) || 0
+        };
+      }
+
+      /* Aktif tüm durumların stat bazlı net etkisini hesaplar */
+      function getNetActiveEffects() {
+        var net = {};
+        var sources = {};
+        (appState.statuses || []).forEach(function (st) {
+          if (!st || !st.effects) return;
+          Object.keys(st.effects).forEach(function (k) {
+            var val = Number(st.effects[k]) || 0;
+            if (val === 0) return;
+            net[k] = (net[k] || 0) + val;
+            if (!sources[k]) sources[k] = [];
+            sources[k].push(st.name + " (" + (val > 0 ? "+" : "") + val + ")");
+          });
+        });
+        return { net: net, sources: sources };
       }
 
       /* Sınırsız & Gittikçe Zorlaşan Seviye Formülü */
@@ -1399,12 +1703,18 @@
           STAT_KEYS.forEach(function (k) {
             appState.stats[k] = Object.assign(base.stats[k], (parsed.stats && parsed.stats[k]) || {});
           });
+          /* Eski sürüm string durumlarını yeni obje formatına otomatik geçir */
+          if (Array.isArray(parsed.statuses)) {
+            appState.statuses = parsed.statuses.map(normalizeStatusItem).filter(Boolean);
+          } else {
+            appState.statuses = [];
+          }
         } catch (e) {
           appState = createDefaultState();
         }
       }
 
-      /* --- INDEXEDDB PORTRE (GIF / VİDEO / FOTO) --- */
+      /* --- INDEXEDDB PORTRE --- */
       function openMediaDB(cb) {
         if (!window.indexedDB) { cb(null); return; }
         var req = indexedDB.open(DB_NAME, 1);
@@ -1513,7 +1823,6 @@
         }
         document.getElementById('crystalsRow').innerHTML = crystalsHtml;
 
-        /* Bileşik Anlık Durum Endeksi */
         var avg = sumScore / STAT_KEYS.length;
         var indexVal = Math.max(0, Math.min(100, Math.round(50 + avg * 4 + totalGained * 1.5 - negativeCount * 2)));
         var statusLabel = "Başlangıç";
@@ -1536,26 +1845,91 @@
 
       function renderStatuses() {
         var container = document.getElementById('statusContainer');
-        if (!appState.statuses || appState.statuses.length === 0) {
-          container.innerHTML = '<p class="empty-note">Henüz aktif durum yok. Günlük girişlerle oluşacak.</p>';
+        var counter = document.getElementById('statusSlotCounter');
+        var netBar = document.getElementById('netEffectBar');
+        var applyLabel = document.getElementById('applyEffectsLabel');
+        var list = appState.statuses || [];
+
+        counter.textContent = list.length + " / 5";
+        counter.style.color = list.length > 5 ? "#f87171" : "var(--text-muted)";
+
+        if (list.length === 0) {
+          container.innerHTML = '<p class="empty-note">Henüz aktif durum yok. Süreli durumlar günü dolunca otomatik silinir.</p>';
+          netBar.style.display = 'none';
+          if (applyLabel) applyLabel.textContent = "Aktif Buff/Debuff etkilerini bugüne uygula (Şu an etki yok)";
           return;
         }
+
         var html = '';
-        appState.statuses.forEach(function (s, idx) {
-          var upper = s.toUpperCase();
-          var isDebuff = upper.indexOf('DEBUFF') !== -1;
-          var cls = isDebuff ? 'debuff' : 'buff';
-          html += '<span class="status-chip ' + cls + '">' +
-            '<span>' + esc(s) + '</span>' +
-            '<button type="button" class="status-remove" onclick="removeStatus(' + idx + ')">&times;</button>' +
-          '</span>';
+        list.forEach(function (st, idx) {
+          var cls = st.type === 'DEBUFF' ? 'debuff' : 'buff';
+          var durText = st.mode === 'conditional' ? 'Şartlı' : (st.daysLeft + 'G');
+          var habitBadge = (st.type === 'BUFF' && st.activeDays >= 5) ? '<span class="status-habit">★ Alışkanlık Adayı</span>' : '';
+
+          var effectPills = '';
+          if (st.effects) {
+            Object.keys(st.effects).forEach(function (k) {
+              var v = st.effects[k];
+              if (v !== 0) {
+                effectPills += '<span class="effect-pill ' + (v > 0 ? 'pos' : 'neg') + '">' +
+                  esc(k) + ' ' + (v > 0 ? '+' : '') + v + '/gün</span>';
+              }
+            });
+          }
+          if (!effectPills) {
+            effectPills = '<span class="cure-hint">Görsel farkındalık</span>';
+          }
+
+          var hintHtml = st.cureHint ? '<span class="cure-hint">• ' + esc(st.cureHint) + '</span>' : '';
+
+          html += '<div class="status-card ' + cls + '" onclick="showStatusInfo(' + idx + ')">' +
+            '<div class="status-main">' +
+              '<div class="status-top-line">' +
+                '<span class="status-tag">' + st.type + '</span>' +
+                '<span class="status-name">' + esc(st.name) + '</span>' +
+                '<span class="status-dur">' + esc(durText) + '</span>' +
+                habitBadge +
+              '</div>' +
+              '<div class="status-sub-line">' + effectPills + hintHtml + '</div>' +
+            '</div>' +
+            '<button type="button" class="status-remove" title="Durumu Kaldır / Tedavi Et" onclick="removeStatus(event, ' + idx + ')">&times;</button>' +
+          '</div>';
         });
         container.innerHTML = html;
+
+        /* Net Otomatik Etki Özeti */
+        var netData = getNetActiveEffects();
+        var netKeys = Object.keys(netData.net).filter(function (k) { return netData.net[k] !== 0; });
+        if (netKeys.length > 0) {
+          var netHtml = '<span style="color:var(--gold);font-weight:800;">Sonraki Gün Otomatik Etki:</span>';
+          var labelParts = [];
+          netKeys.forEach(function (k) {
+            var v = netData.net[k];
+            netHtml += '<span class="effect-pill ' + (v > 0 ? 'pos' : 'neg') + '">' + esc(k) + ' ' + (v > 0 ? '+' : '') + v + '</span>';
+            labelParts.push(k + " " + (v > 0 ? "+" : "") + v);
+          });
+          netBar.innerHTML = netHtml;
+          netBar.style.display = 'flex';
+          if (applyLabel) applyLabel.textContent = "Aktif Buff/Debuff etkilerini uygula (" + labelParts.join(", ") + ")";
+        } else {
+          netBar.style.display = 'none';
+          if (applyLabel) applyLabel.textContent = "Aktif Buff/Debuff etkilerini bugüne uygula (Şu an stat etkisi yok)";
+        }
+      }
+
+      function showStatusInfo(idx) {
+        var st = appState.statuses[idx];
+        if (!st) return;
+        var msg = st.name + " • " + (st.mode === 'conditional' ? "Şartlı" : (st.daysLeft + " gün kaldı"));
+        if (st.cureHint) msg += " • Şart: " + st.cureHint;
+        showToast(msg);
       }
 
       function renderStats() {
         var grid = document.getElementById('statsGrid');
+        var netEffects = getNetActiveEffects().net;
         var html = '';
+
         STAT_KEYS.forEach(function (k) {
           var conf = STATS_CONFIG[k];
           var stat = appState.stats[k];
@@ -1567,12 +1941,17 @@
             ? '<span class="stat-record">👑 Rekor Sv.' + stat.recordLevel + '</span>'
             : '';
 
+          var mod = netEffects[k] || 0;
+          var modBadge = mod !== 0
+            ? '<span class="stat-active-mod ' + (mod > 0 ? 'pos' : 'neg') + '">' + (mod > 0 ? '▲ +' : '▼ ') + mod + '/gün</span>'
+            : '';
+
           html += '<div class="stat-card" onclick="openStatDetail(\'' + conf.id + '\')">' +
             '<div class="stat-top">' +
               '<div class="stat-left">' +
                 '<div class="stat-icon">' + conf.icon + '</div>' +
                 '<div>' +
-                  '<div class="stat-name">' + esc(conf.label) + '</div>' +
+                  '<div class="stat-name-line"><span class="stat-name">' + esc(conf.label) + '</span>' + modBadge + '</div>' +
                   '<div class="stat-sub"><span class="stat-lvl">Sv. ' + stat.level + '</span>' + recordBadge + '</div>' +
                 '</div>' +
               '</div>' +
@@ -1591,15 +1970,20 @@
 
       function buildStatModifierInputs() {
         var wrap = document.getElementById('statChangeInputs');
+        var targetSelect = document.getElementById('statusTargetStat');
         var html = '';
+        var optHtml = '<option value="">Stat seçme (Sadece görsel)</option>';
+
         STAT_KEYS.forEach(function (k) {
           var conf = STATS_CONFIG[k];
           html += '<div class="mod-item">' +
             '<span>' + conf.icon + ' ' + esc(conf.label) + '</span>' +
             '<input type="number" class="mod-input" id="mod-' + conf.id + '" value="0">' +
           '</div>';
+          optHtml += '<option value="' + esc(k) + '">' + conf.icon + ' ' + esc(k) + '</option>';
         });
         wrap.innerHTML = html;
+        targetSelect.innerHTML = optHtml;
       }
 
       function renderLogHistory() {
@@ -1620,12 +2004,22 @@
               }
             });
           }
+
+          var metaLines = [];
+          if (item.statusEffectsSummary && item.statusEffectsSummary.length > 0) {
+            metaLines.push("<strong>Otomatik Durum Etkisi:</strong> " + esc(item.statusEffectsSummary.join(" • ")));
+          }
+          if (item.clearedStatuses && item.clearedStatuses.length > 0) {
+            metaLines.push("<strong>Temizlenen / Süresi Dolan:</strong> " + esc(item.clearedStatuses.join(", ")));
+          }
+
           html += '<div class="log-item">' +
             '<div class="log-top">' +
               '<span>' + esc(item.title || ('Gün ' + item.day)) + '</span>' +
               '<span style="font-size:11px;color:var(--text-muted);">+' + (item.xpGain || 0) + ' XP</span>' +
             '</div>' +
             '<div style="color:var(--text-main);line-height:1.45;">' + esc(item.notes || 'Açıklama girilmedi.') + '</div>' +
+            (metaLines.length > 0 ? '<div class="log-status-note">' + metaLines.join('<br>') + '</div>' : '') +
             '<div class="log-chips">' + (chips || '<span class="muted-text">Stat değişimi yok</span>') + '</div>' +
           '</div>';
         });
@@ -1756,86 +2150,133 @@
         showToast(key + " deneyim kaydı eklendi.");
       }
 
-      /* --- CORE MOTOR: GÜNLÜK İŞLEME (ARTMA + SEVİYE DÜŞME) --- */
-      function normalizeStatKey(rawKey) {
-        if (STATS_CONFIG[rawKey]) return rawKey;
-        var up = String(rawKey).trim().toUpperCase();
-        if (STATS_CONFIG[up]) return up;
-        var map = {
-          "ZIHIN": "ZİHİN",
-          "IRADE": "İRADE",
-          "BAGLAR": "BAĞLAR",
-          "VIZYON": "VİZYON",
-          "COCUKSU RUH": "ÇOCUKSU RUH",
-          "COCUKSU_RUH": "ÇOCUKSU RUH"
-        };
-        return map[up] || null;
+      /* --- CORE MOTOR: GÜNLÜK İŞLEME + BUFF/DEBUFF ETKİSİ + YAŞAM DÖNGÜSÜ --- */
+      function upsertStatus(newSt) {
+        if (!newSt) return;
+        var idx = -1;
+        for (var i = 0; i < appState.statuses.length; i++) {
+          if (appState.statuses[i].id === newSt.id || slugify(appState.statuses[i].name) === slugify(newSt.name)) {
+            idx = i;
+            break;
+          }
+        }
+        if (idx !== -1) {
+          /* Mevcut durumun üzerine yazar, aktif gün sayısını korur */
+          newSt.activeDays = appState.statuses[idx].activeDays || 0;
+          appState.statuses[idx] = newSt;
+        } else {
+          appState.statuses.push(newSt);
+        }
       }
 
       function processDayUpdate(update) {
         appState.currentDay += 1;
-        var cleanChanges = {};
+        var clearedStatuses = [];
+        var statusEffectsSummary = [];
         var statLevelEvents = [];
+        var applyActive = update.applyActiveEffects !== false;
 
-        var incoming = update.statChanges || {};
-        Object.keys(incoming).forEach(function (rawK) {
-          var key = normalizeStatKey(rawK);
-          if (!key) return;
-          var delta = Number(incoming[rawK]) || 0;
-          cleanChanges[key] = delta;
-          if (delta === 0) return;
-
-          var stat = appState.stats[key];
-          var oldLvl = stat.level;
-          stat.score += delta;
-
-          /* Pozitif puan +2x XP verir, negatif puan XP düşürür ve seviye düşürebilir */
-          stat.xp += delta > 0 ? delta * 2 : delta * 2;
-
-          /* Seviye Atlama */
-          while (stat.xp >= getXpRequiredForLevel(stat.level)) {
-            stat.xp -= getXpRequiredForLevel(stat.level);
-            stat.level += 1;
-          }
-
-          /* Seviye Düşme (De-level) */
-          while (stat.xp < 0 && stat.level > 1) {
-            stat.level -= 1;
-            stat.xp += getXpRequiredForLevel(stat.level);
-          }
-          if (stat.xp < 0) stat.xp = 0;
-
-          if (stat.level > stat.recordLevel) {
-            stat.recordLevel = stat.level;
-          }
-          if (stat.level > oldLvl) {
-            statLevelEvents.push(key + " Sv." + stat.level + " ↑");
-          } else if (stat.level < oldLvl) {
-            statLevelEvents.push(key + " Sv." + stat.level + " ↓");
-          }
-
-          stat.history.push({
-            day: appState.currentDay,
-            title: update.title || ("Gün " + appState.currentDay),
-            change: delta,
-            score: stat.score,
-            note: update.notes || ""
+        /* 1. Önce tedavi edilen / kaldırılan durumları temizle */
+        if (Array.isArray(update.removeStatuses) && update.removeStatuses.length > 0) {
+          var removeSlugs = update.removeStatuses.map(slugify);
+          appState.statuses = appState.statuses.filter(function (st) {
+            var match = removeSlugs.indexOf(st.id) !== -1 || removeSlugs.indexOf(slugify(st.name)) !== -1;
+            if (match) clearedStatuses.push(st.name + " (Temizlendi)");
+            return !match;
           });
+        }
+
+        /* 2. Kalan aktif durumların bugüne stat etkisini hesapla */
+        var activeBonus = {};
+        var activeBonusSources = {};
+        if (applyActive && appState.statuses.length > 0) {
+          var netInfo = getNetActiveEffects();
+          activeBonus = netInfo.net;
+          activeBonusSources = netInfo.sources;
+          Object.keys(activeBonus).forEach(function (k) {
+            var v = activeBonus[k];
+            if (v !== 0) {
+              statusEffectsSummary.push(k + " " + (v > 0 ? "+" : "") + v + " [" + activeBonusSources[k].join(", ") + "]");
+            }
+          });
+        }
+
+        /* 3. Ham stat değişimleri + aktif durum etkilerini birleştirip işle */
+        var manualIncoming = update.statChanges || {};
+        var combinedChanges = {};
+
+        STAT_KEYS.forEach(function (k) {
+          var manualVal = 0;
+          Object.keys(manualIncoming).forEach(function (rawK) {
+            if (normalizeStatKey(rawK) === k) {
+              manualVal += Number(manualIncoming[rawK]) || 0;
+            }
+          });
+          var bonusVal = activeBonus[k] || 0;
+          var totalDelta = manualVal + bonusVal;
+
+          if (totalDelta !== 0) {
+            combinedChanges[k] = totalDelta;
+            var stat = appState.stats[k];
+            var oldLvl = stat.level;
+            stat.score += totalDelta;
+            stat.xp += totalDelta * 2;
+
+            while (stat.xp >= getXpRequiredForLevel(stat.level)) {
+              stat.xp -= getXpRequiredForLevel(stat.level);
+              stat.level += 1;
+            }
+            while (stat.xp < 0 && stat.level > 1) {
+              stat.level -= 1;
+              stat.xp += getXpRequiredForLevel(stat.level);
+            }
+            if (stat.xp < 0) stat.xp = 0;
+
+            if (stat.level > stat.recordLevel) {
+              stat.recordLevel = stat.level;
+            }
+            if (stat.level > oldLvl) statLevelEvents.push(k + " Sv." + stat.level + " ↑");
+            else if (stat.level < oldLvl) statLevelEvents.push(k + " Sv." + stat.level + " ↓");
+
+            var noteParts = [];
+            if (manualVal !== 0) {
+              noteParts.push("Günün olayı (" + (manualVal > 0 ? "+" : "") + manualVal + "): " + (update.notes || ""));
+            }
+            if (bonusVal !== 0) {
+              noteParts.push("Aktif durum etkisi (" + (bonusVal > 0 ? "+" : "") + bonusVal + "): " + activeBonusSources[k].join(", "));
+            }
+
+            stat.history.push({
+              day: appState.currentDay,
+              title: update.title || ("Gün " + appState.currentDay),
+              change: totalDelta,
+              score: stat.score,
+              note: noteParts.join(" | ")
+            });
+          }
         });
 
-        /* Durum Etkileri */
-        if (update.statusText) {
-          var items = String(update.statusText).split(',').map(function (s) { return s.trim(); }).filter(Boolean);
-          items.forEach(function (item) {
-            if (appState.statuses.indexOf(item) === -1) {
-              appState.statuses.push(item);
+        /* 4. Süreli durumların sayacını 1 gün düşür, bitenleri otomatik sil */
+        appState.statuses = appState.statuses.filter(function (st) {
+          st.activeDays = (st.activeDays || 0) + 1;
+          if (st.mode === 'timed') {
+            st.daysLeft = (Number(st.daysLeft) || 1) - 1;
+            if (st.daysLeft <= 0) {
+              clearedStatuses.push(st.name + " (Süresi Doldu)");
+              return false;
             }
+          }
+          return true;
+        });
+
+        /* 5. Yeni gelen durumları ekle veya mevcutların üzerine yaz */
+        if (Array.isArray(update.statuses)) {
+          update.statuses.forEach(function (rawSt) {
+            upsertStatus(normalizeStatusItem(rawSt));
           });
-        } else if (Array.isArray(update.statuses)) {
-          update.statuses.forEach(function (item) {
-            if (item && appState.statuses.indexOf(item) === -1) {
-              appState.statuses.push(item);
-            }
+        } else if (update.statusText) {
+          String(update.statusText).split(',').map(function (s) { return s.trim(); }).filter(Boolean).forEach(function (s) {
+            upsertStatus(normalizeStatusItem(s));
           });
         }
 
@@ -1843,7 +2284,9 @@
           day: appState.currentDay,
           title: update.title || ("Gün " + appState.currentDay),
           xpGain: Number(update.xpGain) || 0,
-          statChanges: cleanChanges,
+          statChanges: combinedChanges,
+          statusEffectsSummary: statusEffectsSummary,
+          clearedStatuses: clearedStatuses,
           notes: update.notes || ""
         });
 
@@ -1852,6 +2295,8 @@
 
         if (statLevelEvents.length > 0) {
           showToast("Seviye Değişimi: " + statLevelEvents.join(" • "));
+        } else if (clearedStatuses.length > 0) {
+          showToast("Gün kaydedildi • Temizlenen: " + clearedStatuses.length + " durum");
         } else {
           showToast((update.title || ("Gün " + appState.currentDay)) + " kaydedildi!");
         }
@@ -1860,8 +2305,8 @@
       function addNewEntry() {
         var title = document.getElementById('entryTitle').value.trim() || ("Gün " + (appState.currentDay + 1));
         var xpGain = parseInt(document.getElementById('entryXp').value, 10) || 0;
-        var statusText = document.getElementById('entryStatus').value.trim();
         var notes = document.getElementById('entryNotes').value.trim();
+        var applyActive = document.getElementById('applyStatusEffectsToggle').checked;
 
         var statChanges = {};
         STAT_KEYS.forEach(function (k) {
@@ -1873,12 +2318,11 @@
           title: title,
           xpGain: xpGain,
           statChanges: statChanges,
-          statusText: statusText,
-          notes: notes
+          notes: notes,
+          applyActiveEffects: applyActive
         });
 
         document.getElementById('entryTitle').value = '';
-        document.getElementById('entryStatus').value = '';
         document.getElementById('entryNotes').value = '';
         STAT_KEYS.forEach(function (k) {
           var el = document.getElementById('mod-' + STATS_CONFIG[k].id);
@@ -1886,7 +2330,71 @@
         });
       }
 
-      /* --- SVG RADAR GRAFİĞİ (HARİCİ KÜTÜPHANESİZ) --- */
+      /* --- DURUM MODALI FONKSİYONLARI --- */
+      function toggleStatusModal() {
+        var modal = document.getElementById('statusModal');
+        modal.classList.toggle('open');
+        if (modal.classList.contains('open')) {
+          toggleDurationField();
+          syncDefaultEffectSign();
+        }
+      }
+
+      function toggleDurationField() {
+        var mode = document.getElementById('statusMode').value;
+        document.getElementById('statusDaysGroup').style.display = mode === 'timed' ? 'block' : 'none';
+        document.getElementById('statusCureGroup').style.display = mode === 'conditional' ? 'block' : 'none';
+      }
+
+      function syncDefaultEffectSign() {
+        var type = document.getElementById('statusType').value;
+        document.getElementById('statusEffectVal').value = type === 'DEBUFF' ? '-1' : '1';
+      }
+
+      function submitStatus() {
+        var type = document.getElementById('statusType').value;
+        var mode = document.getElementById('statusMode').value;
+        var name = document.getElementById('statusName').value.trim();
+        if (!name) {
+          showToast("Lütfen bir durum adı yaz.");
+          return;
+        }
+        var daysLeft = mode === 'timed' ? parseInt(document.getElementById('statusDays').value, 10) : null;
+        var cureHint = mode === 'conditional' ? document.getElementById('statusCureHint').value.trim() : '';
+        var targetStat = document.getElementById('statusTargetStat').value;
+        var effectVal = parseInt(document.getElementById('statusEffectVal').value, 10) || 0;
+
+        var effects = {};
+        if (targetStat && effectVal !== 0) {
+          effects[targetStat] = effectVal;
+        }
+
+        upsertStatus(normalizeStatusItem({
+          name: name,
+          type: type,
+          mode: mode,
+          daysLeft: daysLeft,
+          cureHint: cureHint,
+          effects: effects
+        }));
+
+        document.getElementById('statusName').value = '';
+        document.getElementById('statusCureHint').value = '';
+        saveState();
+        renderAll();
+        toggleStatusModal();
+        showToast(name + " aktif edildi.");
+      }
+
+      function removeStatus(e, idx) {
+        if (e && e.stopPropagation) e.stopPropagation();
+        var removed = appState.statuses.splice(idx, 1);
+        saveState();
+        renderAll();
+        if (removed[0]) showToast(removed[0].name + " kaldırıldı.");
+      }
+
+      /* --- SVG RADAR GRAFİĞİ --- */
       function renderRadarSvg() {
         var size = 300;
         var cx = 150;
@@ -1902,7 +2410,6 @@
 
         var svg = '<svg viewBox="0 0 ' + size + ' ' + size + '" width="100%" style="max-width:300px;height:auto;">';
 
-        /* Ağ halkaları */
         [0.25, 0.5, 0.75, 1].forEach(function (ratio) {
           var pts = [];
           for (var i = 0; i < count; i++) {
@@ -1912,7 +2419,6 @@
           svg += '<polygon points="' + pts.join(' ') + '" fill="none" stroke="rgba(224,185,86,0.22)" stroke-width="1"/>';
         });
 
-        /* Eksen çizgileri & etiketler */
         var dataPts = [];
         for (var j = 0; j < count; j++) {
           var ang = (Math.PI * 2 * j) / count - Math.PI / 2;
@@ -1929,15 +2435,11 @@
           dataPts.push((cx + Math.cos(ang) * r).toFixed(1) + ',' + (cy + Math.sin(ang) * r).toFixed(1));
         }
 
-        /* Veri poligonu */
         svg += '<polygon points="' + dataPts.join(' ') + '" fill="rgba(45,212,191,0.28)" stroke="#e0b956" stroke-width="2.2"/>';
-
-        /* Noktalar */
         dataPts.forEach(function (pt) {
           var p = pt.split(',');
           svg += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.5" fill="#34d399" stroke="#ffffff" stroke-width="1"/>';
         });
-
         svg += '</svg>';
         document.getElementById('radarSvgWrap').innerHTML = svg;
 
@@ -1971,32 +2473,10 @@
         if (el.classList.contains('open')) updateSyncArea();
       }
 
-      function toggleStatusModal() {
-        document.getElementById('statusModal').classList.toggle('open');
-      }
-
       function backdropClose(e, id) {
         if (e.target.id === id) {
           document.getElementById(id).classList.remove('open');
         }
-      }
-
-      function submitStatus() {
-        var type = document.getElementById('statusType').value;
-        var name = document.getElementById('statusName').value.trim();
-        if (!name) return;
-        appState.statuses.push("[" + type + "] " + name);
-        document.getElementById('statusName').value = '';
-        saveState();
-        renderStatuses();
-        toggleStatusModal();
-        showToast("Durum eklendi.");
-      }
-
-      function removeStatus(idx) {
-        appState.statuses.splice(idx, 1);
-        saveState();
-        renderStatuses();
       }
 
       function renameCharacter() {
@@ -2023,7 +2503,7 @@
               recordLevel: appState.stats[k].recordLevel
             };
           }),
-          statuses: appState.statuses
+          activeStatuses: appState.statuses
         };
         document.getElementById('syncExportArea').value = JSON.stringify(summary, null, 2);
       }
@@ -2034,14 +2514,14 @@
           navigator.clipboard.writeText(text).then(function () {
             showToast("JSON kopyalandı!");
           }).catch(function () {
-            fallbackCopy(text);
+            fallbackCopy();
           });
         } else {
-          fallbackCopy(text);
+          fallbackCopy();
         }
       }
 
-      function fallbackCopy(text) {
+      function fallbackCopy() {
         var area = document.getElementById('syncExportArea');
         area.focus();
         area.select();
@@ -2063,6 +2543,9 @@
             processDayUpdate(data);
           } else if (data.stats && data.character) {
             appState = Object.assign(createDefaultState(), data);
+            if (Array.isArray(data.statuses)) {
+              appState.statuses = data.statuses.map(normalizeStatusItem).filter(Boolean);
+            }
             saveState();
             renderAll();
             showToast("Tam yedek yüklendi!");
@@ -2118,14 +2601,17 @@
         wrap.innerHTML = html;
       }
 
-      /* --- GLOBAL FONKSİYON BAĞLANTILARI --- */
+      /* --- GLOBAL BAĞLANTILAR --- */
       window.switchTab = switchTab;
       window.toggleRadarModal = toggleRadarModal;
       window.toggleSyncModal = toggleSyncModal;
       window.toggleStatusModal = toggleStatusModal;
+      window.toggleDurationField = toggleDurationField;
+      window.syncDefaultEffectSign = syncDefaultEffectSign;
       window.backdropClose = backdropClose;
       window.submitStatus = submitStatus;
       window.removeStatus = removeStatus;
+      window.showStatusInfo = showStatusInfo;
       window.renameCharacter = renameCharacter;
       window.openStatDetail = openStatDetail;
       window.closeStatDetail = closeStatDetail;
@@ -2167,6 +2653,9 @@
               var parsed = JSON.parse(evt.target.result);
               if (parsed.stats && parsed.character) {
                 appState = Object.assign(createDefaultState(), parsed);
+                if (Array.isArray(parsed.statuses)) {
+                  appState.statuses = parsed.statuses.map(normalizeStatusItem).filter(Boolean);
+                }
                 saveState();
                 renderAll();
                 toggleSyncModal();
