@@ -4,1112 +4,2183 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>LifeRPG</title>
-  
-  <!-- iOS PWA & Mobile Optimization -->
+
+  <!-- PWA & iPhone Ana Ekran Ayarları -->
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Yolcu RPG">
-  <link rel="apple-touch-icon" href="https://api.dicebear.com/7.x/bottts/svg?seed=Yolcu">
-  
-  <!-- Tailwind CSS & FontAwesome Icons -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <!-- Chart.js for Radar Chart -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  
+  <meta name="apple-mobile-web-app-title" content="LifeRPG">
+  <meta name="theme-color" content="#0f1c1e">
+
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Quicksand:wght@400;500;600;700&display=swap');
-    
-    body {
-      font-family: 'Quicksand', sans-serif;
-      background: #0f1c1e url('https://www.transparenttextures.com/patterns/aged-paper.png');
-      color: #f0ebd8;
-      overflow-x: hidden;
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Quicksand:wght@500;600;700&display=swap');
+
+    :root {
+      --bg-deep: #0d181a;
+      --bg-card: rgba(20, 36, 39, 0.92);
+      --bg-card-inner: rgba(11, 23, 26, 0.85);
+      --gold: #e0b956;
+      --gold-soft: rgba(224, 185, 86, 0.32);
+      --gold-dim: rgba(224, 185, 86, 0.14);
+      --text-main: #f3eedd;
+      --text-muted: #9eb3b0;
+      --green: #34d399;
+      --green-bg: rgba(16, 185, 129, 0.16);
+      --red: #f87171;
+      --red-bg: rgba(239, 68, 68, 0.16);
+      --teal: #2dd4bf;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
       -webkit-tap-highlight-color: transparent;
     }
-    
-    .fantasy-title {
-      font-family: 'Cinzel', serif;
-    }
-    
-    .ghibli-card {
-      background: rgba(22, 38, 41, 0.85);
-      border: 1.5px solid #d4af37;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5), inset 0 0 10px rgba(212, 175, 55, 0.15);
+
+    html, body {
+      min-height: 100%;
+      background: radial-gradient(circle at 20% 0%, #193236 0%, #0d181a 55%, #091113 100%);
+      color: var(--text-main);
+      font-family: 'Quicksand', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      overflow-x: hidden;
+      line-height: 1.45;
     }
 
-    .stat-badge-up {
-      background: linear-gradient(135deg, #134e32, #1b704c);
-      border: 1px solid #22c55e;
+    body {
+      padding-top: calc(env(safe-area-inset-top, 0px) + 28px);
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 88px);
     }
 
-    .stat-badge-down {
-      background: linear-gradient(135deg, #581c1c, #7f2727);
-      border: 1px solid #ef4444;
+    .app-shell {
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 0 16px;
+      position: relative;
+      z-index: 2;
     }
 
-    /* Falling Leaves/Sparks Animation */
-    @keyframes drift {
-      0% { transform: translateY(-10px) rotate(0deg); opacity: 0; }
-      10% { opacity: 0.6; }
-      90% { opacity: 0.6; }
-      100% { transform: translateY(120px) rotate(360deg); opacity: 0; }
-    }
-    
-    .particle {
-      position: absolute;
-      background: rgba(212, 175, 55, 0.4);
-      border-radius: 50%;
+    /* Arka Plan Parıltıları */
+    #particles {
+      position: fixed;
+      inset: 0;
       pointer-events: none;
-      animation: drift 6s linear infinite;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .mote {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(224, 185, 86, 0.45);
+      box-shadow: 0 0 8px rgba(224, 185, 86, 0.4);
+      animation: floatMote linear infinite;
+    }
+
+    @keyframes floatMote {
+      0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+      15% { opacity: 0.7; }
+      85% { opacity: 0.5; }
+      100% { transform: translateY(-10vh) translateX(25px); opacity: 0; }
+    }
+
+    /* Üst Başlık */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 8px;
+    }
+
+    .pill-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(11, 26, 29, 0.85);
+      border: 1px solid var(--gold-soft);
+      padding: 6px 11px;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(224, 185, 86, 0.14);
+      border: 1px solid var(--gold-soft);
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .btn-pill:active {
+      transform: scale(0.96);
+      background: rgba(224, 185, 86, 0.25);
+    }
+
+    .brand-header {
+      text-align: center;
+      padding: 12px 0 20px;
+    }
+
+    .brand-title {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--gold);
+      text-shadow: 0 3px 14px rgba(224, 185, 86, 0.28);
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    /* Kartlar */
+    .card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--gold-soft);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(8px);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Karakter Hero */
+    .hero-row {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .portrait-wrap {
+      position: relative;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .portrait-box {
+      width: 86px;
+      height: 86px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid var(--gold);
+      background: linear-gradient(135deg, #163338, #0c1b1e);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      position: relative;
+    }
+
+    .portrait-box img,
+    .portrait-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .portrait-placeholder {
+      text-align: center;
+      color: var(--gold);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 6px;
+      opacity: 0.9;
+    }
+
+    .level-badge {
+      position: absolute;
+      bottom: -8px;
+      right: -6px;
+      background: linear-gradient(135deg, #f3d27a, #c79831);
+      color: #0d181a;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1.5px solid #fff3c4;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .hero-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .char-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .char-name {
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff6dc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--gold);
+      cursor: pointer;
+      padding: 4px;
+      font-size: 13px;
+      opacity: 0.85;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 11px;
+    }
+
+    .title-chip {
+      background: rgba(224, 185, 86, 0.16);
+      color: var(--gold);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .muted-text {
+      color: var(--text-muted);
+    }
+
+    /* 8 Kristal Seviye Çubuğu */
+    .crystal-section {
+      margin-top: 10px;
+    }
+
+    .crystal-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .crystals-row {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 5px;
+    }
+
+    .crystal {
+      height: 10px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(224, 185, 86, 0.25);
+      transition: all 0.3s;
+    }
+
+    .crystal.filled {
+      background: linear-gradient(135deg, #34d399, #2dd4bf);
+      border-color: #a7f3d0;
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.6);
+    }
+
+    /* Yaşam Dengesi Endeksi */
+    .balance-bar {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--gold-dim);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .balance-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--green);
+      line-height: 1;
+    }
+
+    .balance-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--green);
+      margin-left: 6px;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: #d5f6f0;
+      background: rgba(45, 212, 191, 0.14);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    /* Durumlar (Buff / Debuff) */
+    .status-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .status-chip.buff {
+      background: var(--green-bg);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #6ee7b7;
+    }
+
+    .status-chip.debuff {
+      background: var(--red-bg);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fca5a5;
+    }
+
+    .status-remove {
+      background: none;
+      border: none;
+      color: inherit;
+      font-size: 14px;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0 2px;
+    }
+
+    /* Sekmeler */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(10, 22, 24, 0.85);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--gold-dim);
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 10px 6px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: rgba(25, 52, 56, 0.95);
+      color: var(--gold);
+      border-color: var(--gold-soft);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    /* Stat Satırları */
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(224, 185, 86, 0.24);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .stat-card:active {
+      transform: scale(0.99);
+      border-color: var(--gold);
+    }
+
+    .stat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .stat-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stat-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--bg-card-inner);
+      border: 1px solid var(--gold-dim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .stat-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: 0.4px;
+    }
+
+    .stat-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .stat-lvl {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .stat-record {
+      color: #fcd34d;
+      font-size: 10px;
+      margin-left: 5px;
+    }
+
+    .stat-right {
+      text-align: right;
+    }
+
+    .stat-score {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .score-pos { color: var(--green); }
+    .score-neg { color: var(--red); }
+    .score-zero { color: var(--text-muted); }
+
+    .stat-xp {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(7, 16, 18, 0.9);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    /* Form Elemanları */
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 5px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--bg-card-inner);
+      border: 1px solid rgba(224, 185, 86, 0.28);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--gold);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mod-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg-card-inner);
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .mod-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .mod-input {
+      width: 58px;
+      text-align: center;
+      padding: 6px 4px;
+      background: #132528;
+      border: 1px solid var(--gold-soft);
+      border-radius: 8px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #e7c261, #c4952f);
+      color: #0d181a;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-green {
+      width: 100%;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--red-bg);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      color: #fca5a5;
+      cursor: pointer;
+    }
+
+    /* Beklentiler & Kalibrasyon */
+    .benchmark-box {
+      background: rgba(224, 185, 86, 0.1);
+      border: 1px solid var(--gold-soft);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12.5px;
+      color: #f8e8be;
+      margin-bottom: 12px;
+    }
+
+    .calib-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .calib-btn {
+      flex: 1;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 7px 8px;
+      border-radius: 8px;
+      background: rgba(15, 31, 34, 0.9);
+      border: 1px solid var(--gold-soft);
+      color: var(--gold);
+      cursor: pointer;
+    }
+
+    .assess-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .assess-btn {
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 9px 6px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--bg-card-inner);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .assess-btn.selected-under {
+      background: var(--red-bg);
+      border-color: var(--red);
+      color: #fecaca;
+    }
+
+    .assess-btn.selected-meet {
+      background: rgba(224, 185, 86, 0.2);
+      border-color: var(--gold);
+      color: #fef08a;
+    }
+
+    .assess-btn.selected-over {
+      background: var(--green-bg);
+      border-color: var(--green);
+      color: #bbf7d0;
+    }
+
+    /* Günlük Kayıtları */
+    .log-item {
+      background: var(--bg-card-inner);
+      border: 1px solid rgba(224, 185, 86, 0.16);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 9px;
+      font-size: 12px;
+    }
+
+    .log-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 5px;
+    }
+
+    .log-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* Alt Navigasyon */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(11, 24, 27, 0.96);
+      border-top: 1px solid var(--gold-soft);
+      padding: 8px 12px calc(env(safe-area-inset-bottom, 0px) + 8px);
+      display: flex;
+      justify-content: space-around;
+      z-index: 40;
+      backdrop-filter: blur(12px);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      min-width: 64px;
+    }
+
+    .nav-btn.active {
+      color: var(--gold);
+    }
+
+    .nav-icon {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    /* Modallar */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 10, 12, 0.84);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 60;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: #132529;
+      border: 1.5px solid var(--gold);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .close-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: var(--text-main);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    /* Toast & Seviye Bildirimi */
+    .toast {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 18px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: linear-gradient(135deg, #f3d27a, #c79831);
+      color: #0d181a;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      z-index: 90;
+      text-align: center;
+      max-width: 90vw;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+    }
+
+    .empty-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-style: italic;
+      text-align: center;
+      padding: 10px 4px;
     }
   </style>
 </head>
-<body class="safe-bottom pb-20">
+<body>
 
-  <!-- Particle Container -->
-  <div id="particle-container" class="fixed inset-0 pointer-events-none z-0 overflow-hidden"></div>
+  <div id="particles"></div>
+  <div id="toast" class="toast"></div>
 
-  <!-- App Container -->
-  <div class="max-w-md mx-auto px-4 pt-4 relative z-10">
-    
-    <!-- HEADER -->
-    <header class="text-center mb-4">
-      <div class="flex justify-between items-center px-1">
-        <span class="text-xs font-bold text-amber-400 bg-teal-950/80 px-2.5 py-1 rounded-full border border-amber-500/30">
-          <i class="fa-solid fa-compass spin text-amber-400 mr-1"></i> SÜRÜM v3.0 • SIFIR MODEL
-        </span>
-        <button onclick="toggleSyncModal()" class="text-xs bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-300 px-3 py-1 rounded-full flex items-center gap-1 transition">
-          <i class="fa-solid fa-arrows-rotate"></i> Veri Köprüsü
-        </button>
-      </div>
-      <h1 class="fantasy-title text-2xl font-bold tracking-wider text-amber-300 mt-2 filter drop-shadow">
-        YOLCU RPG <span class="text-sm font-sans text-stone-300 block tracking-normal">YAŞAM SİSTEMİ</span>
-      </h1>
+  <div class="app-shell">
+    <!-- Üst Çubuk -->
+    <div class="top-bar">
+      <span class="pill-tag" id="dayBadge">GÜN 0 • SIFIR MODEL</span>
+      <button type="button" class="btn-pill" onclick="toggleSyncModal()">
+        <span>⇄</span> Veri Köprüsü
+      </button>
+    </div>
+
+    <!-- Başlık -->
+    <header class="brand-header">
+      <h1 class="brand-title">LifeRPG</h1>
+      <div class="brand-sub">Kişisel Yaşam Sistemi</div>
     </header>
 
-    <!-- CHARACTER HERO CARD -->
-    <div class="ghibli-card rounded-2xl p-4 mb-4 relative overflow-hidden">
-      <div class="flex gap-4 items-center">
-        <!-- Portrait Frame -->
-        <div class="relative group cursor-pointer" onclick="document.getElementById('portraitInput').click()">
-          <div class="w-20 h-20 rounded-xl overflow-hidden border-2 border-amber-400 bg-teal-950/70 flex items-center justify-center relative">
-            <img id="charPortrait" src="https://api.dicebear.com/7.x/bottts/svg?seed=Yolcu" class="w-full h-full object-cover">
-            <div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition text-[10px] text-amber-200">
-              <i class="fa-solid fa-camera mr-1"></i> GIF/FOTO
+    <!-- Karakter Kartı -->
+    <section class="card">
+      <div class="hero-row">
+        <div class="portrait-wrap" onclick="document.getElementById('portraitInput').click()">
+          <div class="portrait-box" id="portraitBox">
+            <div class="portrait-placeholder">
+              <div style="font-size:22px;margin-bottom:2px;">✨</div>
+              GIF / FOTO<br>YÜKLE
             </div>
           </div>
-          <span id="charLevelBadge" class="absolute -bottom-2 -right-1 bg-amber-400 text-teal-950 font-bold text-xs px-2 py-0.5 rounded-full border border-amber-200 shadow">
-            SV. 1
-          </span>
-          <input type="file" id="portraitInput" class="hidden" accept="image/*,image/gif,video/*">
+          <span class="level-badge" id="charLevelBadge">SV. 1</span>
+          <input type="file" id="portraitInput" accept="image/*,image/gif,video/mp4,video/webm" style="display:none">
         </div>
 
-        <!-- Name & Character Level Progress -->
-        <div class="flex-1 min-w-0">
-          <h2 class="font-bold text-amber-200 text-base truncate flex items-center gap-1">
-            <span id="charName">Yolun Başındaki Yolcu</span>
-            <i class="fa-solid fa-pen text-xs text-amber-500/70 cursor-pointer" onclick="renameCharacter()"></i>
-          </h2>
-          <div class="text-xs text-stone-300 flex items-center gap-1.5 mt-0.5">
-            <span class="bg-amber-500/20 px-1.5 py-0.5 rounded text-amber-400 font-semibold" id="charTitle">Çaylak Arayışçı</span>
-            <span class="text-stone-400">|</span>
-            <span class="text-amber-300" id="totalStatLevels">0 Stat Sv.</span>
+        <div class="hero-info">
+          <div class="char-name-row">
+            <span class="char-name" id="charName">Yolun Başındaki Yolcu</span>
+            <button type="button" class="icon-btn" onclick="renameCharacter()" title="İsmi Düzenle">✎</button>
           </div>
-          
-          <!-- Character Level Progress Bar -->
-          <div class="mt-2">
-            <div class="flex justify-between text-[10px] text-stone-300 mb-0.5">
-              <span>Sonraki Karakter Seviyesi:</span>
-              <span id="charXpText">0 / 8 Stat Seviyesi</span>
+          <div class="hero-meta">
+            <span class="title-chip" id="charTitle">Çaylak Arayışçı</span>
+            <span class="muted-text" id="totalStatLevels">0 Stat Artışı</span>
+          </div>
+
+          <!-- 8 Kristal İlerleme -->
+          <div class="crystal-section">
+            <div class="crystal-label">
+              <span>Sonraki Karakter Seviyesi</span>
+              <span id="charXpText">0 / 8 Stat Sv.</span>
             </div>
-            <div class="w-full bg-teal-950 rounded-full h-2.5 overflow-hidden border border-amber-500/20">
-              <div id="charXpBar" class="bg-gradient-to-r from-amber-500 to-green-500 h-full transition-all duration-500" style="width: 0%"></div>
-            </div>
+            <div class="crystals-row" id="crystalsRow"></div>
           </div>
         </div>
       </div>
 
-      <!-- Life Balance Index -->
-      <div class="mt-3 pt-3 border-t border-amber-500/20 flex justify-between items-center text-xs">
+      <!-- Anlık Bileşik Durum -->
+      <div class="balance-bar">
         <div>
-          <span class="text-stone-400">Yaşam Dengesi Endeksi:</span>
-          <div class="flex items-center gap-1.5 mt-0.5">
-            <span id="balanceScore" class="text-lg font-bold text-green-400">--</span>
-            <span id="balanceText" class="text-[10px] bg-green-500/20 text-green-300 px-1.5 py-0.5 rounded-full font-semibold">Sıfır Model</span>
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:3px;">Anlık Yaşam Dengesi Endeksi</div>
+          <div style="display:flex;align-items:center;">
+            <span class="balance-val" id="balanceScore">50</span>
+            <span class="balance-chip" id="balanceText">Başlangıç</span>
           </div>
         </div>
-        <button onclick="toggleRadarModal()" class="bg-teal-900/80 border border-teal-500/30 hover:bg-teal-800 text-teal-200 px-3 py-1.5 rounded-lg flex items-center gap-1 transition">
-          <i class="fa-solid fa-chart-pie"></i> Radar Grafiği
+        <button type="button" class="btn-secondary" onclick="toggleRadarModal()">
+          ◎ Radar
         </button>
       </div>
-    </div>
+    </section>
 
-    <!-- BUFFS & DEBUFFS -->
-    <div class="ghibli-card rounded-xl p-3 mb-4">
-      <h3 class="text-xs font-bold text-amber-400 mb-2 uppercase tracking-wider flex items-center justify-between">
-        <span><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Aktif Durumlar (Buff & Debuff)</span>
-        <button onclick="addStatusModal()" class="text-[10px] bg-amber-500/10 text-amber-300 px-2 py-0.5 rounded border border-amber-500/30">+ Ekle</button>
-      </h3>
-      <div id="statusContainer" class="flex flex-wrap gap-1.5">
-        <p class="text-xs text-stone-400 italic">Henüz aktif durum yok. Günlük girişlerle oluşacak.</p>
+    <!-- Aktif Durumlar -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">✦ Aktif Durumlar (Buff & Debuff)</div>
+        <button type="button" class="btn-pill" style="padding:4px 10px;font-size:11px;" onclick="toggleStatusModal()">+ Ekle</button>
       </div>
-    </div>
-
-    <!-- MAIN NAV TABS -->
-    <div class="flex bg-teal-950/60 rounded-xl p-1 mb-4 border border-amber-500/20">
-      <button onclick="switchTab('tab-stats')" id="btn-tab-stats" class="flex-1 py-2 text-center text-xs font-bold rounded-lg transition text-amber-400 bg-teal-900/80 border border-amber-500/30">
-        <i class="fa-solid fa-shield-halved mr-1"></i> Statlar & Seviyeler
-      </button>
-      <button onclick="switchTab('tab-expectations')" id="btn-tab-expectations" class="flex-1 py-2 text-center text-xs font-bold rounded-lg transition text-stone-400 hover:text-amber-300">
-        <i class="fa-solid fa-bullseye mr-1"></i> Seviye Beklentileri
-      </button>
-      <button onclick="switchTab('tab-log')" id="btn-tab-log" class="flex-1 py-2 text-center text-xs font-bold rounded-lg transition text-stone-400 hover:text-amber-300">
-        <i class="fa-solid fa-book-open mr-1"></i> Günlük & Değişim
-      </button>
-    </div>
-
-    <!-- TAB 1: STATS & LEVELS -->
-    <div id="tab-stats" class="space-y-2">
-      <div id="statsGrid" class="grid grid-cols-1 gap-2">
-        <!-- Dyn. generated stat rows -->
+      <div id="statusContainer" class="status-list">
+        <p class="empty-note">Henüz aktif durum yok. Günlük girişlerle oluşacak.</p>
       </div>
+    </section>
+
+    <!-- Sekme Çubuğu -->
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tab-btn-stats" onclick="switchTab('stats')">Statlar</button>
+      <button type="button" class="tab-btn" id="tab-btn-expectations" onclick="switchTab('expectations')">Beklentiler</button>
+      <button type="button" class="tab-btn" id="tab-btn-log" onclick="switchTab('log')">Günlük</button>
     </div>
 
-    <!-- TAB 2: LEVEL EXPECTATIONS & CALIBRATION -->
-    <div id="tab-expectations" class="hidden space-y-3">
-      <div class="ghibli-card rounded-xl p-4">
-        <h3 class="font-bold text-amber-300 text-sm mb-1 flex items-center gap-1">
-          <i class="fa-solid fa-gauge-high text-amber-400"></i> Seviye Beklenti & Deneyim Kalibrasyonu
-        </h3>
-        <p class="text-xs text-stone-300 leading-relaxed mb-3">
-          Sınırsız seviye modelinde, her statın seviyesinde neleri yapabilmen gerektiğini test et ve kaydet. Örn: Seviye 2 Beden öğle uykusu istemez; Seviye 6 Beden 100 kg kaldırabilir.
+    <!-- SEKME 1: STATLAR -->
+    <div id="pane-stats" class="tab-pane active">
+      <div id="statsGrid"></div>
+      <p class="empty-note" style="margin-top:4px;">İpucu: Bir stat kartına dokunarak "Neden kaç puan verdik?" geçmişini görebilirsin.</p>
+    </div>
+
+    <!-- SEKME 2: BEKLENTİLER & KALİBRASYON -->
+    <div id="pane-expectations" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">◎ Seviye Beklentisi & Deneyim Testi</div>
+        </div>
+        <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">
+          Her seviyeden beklentini test et. Beklenti senin için erken ya da geç kaldıysa hedef seviyesini aşağıdan kaydırarak sistemi kalibre et.
         </p>
-        
-        <div class="bg-teal-950/80 p-3 rounded-lg border border-amber-500/20 mb-3">
-          <label class="block text-xs text-amber-400 font-bold mb-1">Test Edilecek Stat:</label>
-          <select id="expStatSelect" onchange="loadExpectationTest()" class="w-full bg-teal-900 border border-amber-500/30 rounded px-2.5 py-1.5 text-xs text-stone-200">
-            <!-- Loaded dynamically -->
-          </select>
+
+        <div class="form-group">
+          <label class="form-label" for="expStatSelect">Test Edilecek Stat</label>
+          <select id="expStatSelect" class="select" onchange="loadExpectationTest()"></select>
         </div>
 
-        <div class="bg-teal-950/40 p-3 rounded-lg border border-teal-500/20 space-y-3">
-          <div class="flex justify-between items-center">
-            <span class="text-xs font-bold text-stone-200">Güncel Seviye: <span id="expCurrentLevel" class="text-amber-300">Sv. 1</span></span>
-            <span class="text-[10px] text-stone-400">Toplam Puan: <span id="expTotalScore" class="text-amber-400">0</span></span>
-          </div>
-
-          <!-- Dynamic Expectation Benchmark -->
-          <div class="p-2.5 bg-amber-500/10 border border-amber-500/30 rounded text-xs text-amber-200 leading-relaxed">
-            <span class="font-bold block text-[10px] text-amber-400 uppercase tracking-wider mb-1"><i class="fa-solid fa-feather"></i> Bu Seviyedeki Teorik Beklenti:</span>
-            <span id="expBenchmarkText">Seviye benchmark yükleniyor...</span>
-          </div>
-
-          <!-- Self-Assessment Question -->
-          <div class="pt-2 border-t border-teal-500/20">
-            <span class="block text-xs font-bold text-stone-200 mb-2">Bu Seviyede Kendini Nasıl Hissediyorsun?</span>
-            <div class="grid grid-cols-3 gap-2 text-center text-[10px]">
-              <button onclick="setExpAssessment('Zorlanıyorum (Beklentinin Altında)')" id="btn-assess-under" class="py-1.5 rounded border border-red-500/30 bg-red-500/10 text-red-300">Zorlanıyorum</button>
-              <button onclick="setExpAssessment('Uyum Sağlıyorum (Beklenti Karşılandı)')" id="btn-assess-meet" class="py-1.5 rounded border border-amber-500/30 bg-amber-500/10 text-amber-300">Uyumlu</button>
-              <button onclick="setExpAssessment('Rahatım (Beklentiyi Aşıyorum)')" id="btn-assess-over" class="py-1.5 rounded border border-green-500/30 bg-green-500/10 text-green-300">Aşıyorum</button>
-            </div>
-          </div>
-
-          <!-- User Feedback Notes -->
-          <div>
-            <label class="block text-[10px] text-stone-300 font-bold mb-1">Gözlem & Deneyim Notu (Örn: Nasıl hissettin?):</label>
-            <textarea id="expNotesInput" rows="2" placeholder="Örn: 5 saat uyumama rağmen gün boyu enerjim düşmedi, beklenti karşılandı..." class="w-full bg-teal-900 border border-amber-500/20 rounded p-2 text-xs text-stone-200"></textarea>
-          </div>
-
-          <button onclick="saveExpectationRecord()" class="w-full bg-amber-500 hover:bg-amber-600 text-teal-950 font-bold text-xs py-2 rounded-lg transition">
-            Deneyim & Beklenti Kaydını Onayla
-          </button>
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:10px;">
+          <span>Güncel Seviye: <strong style="color:var(--gold);" id="expCurrentLevel">Sv. 1</strong></span>
+          <span>Toplam Puan: <strong style="color:var(--teal);" id="expTotalScore">0</strong></span>
         </div>
 
-        <!-- Calibration History -->
-        <div class="mt-4">
-          <span class="block text-xs font-bold text-amber-400 mb-2"><i class="fa-solid fa-history"></i> Kalibrasyon & Deneyim Günlüğü</span>
-          <div id="expHistoryContainer" class="space-y-1.5 max-h-40 overflow-y-auto text-[11px]">
-            <!-- History list -->
+        <div class="benchmark-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <span style="font-size:10px;font-weight:800;color:var(--gold);text-transform:uppercase;">Bu Seviyedeki Beklenti</span>
+            <span style="font-size:10px;color:var(--text-muted);" id="expOffsetLabel">Kalibrasyon: 0</span>
+          </div>
+          <div id="expBenchmarkText"></div>
+          <div class="calib-row">
+            <button type="button" class="calib-btn" onclick="shiftExpectationLevel(-1)">↓ Beklentiyi 1 Sv. Öne Çek</button>
+            <button type="button" class="calib-btn" onclick="shiftExpectationLevel(1)">↑ Beklentiyi 1 Sv. Ertele</button>
           </div>
         </div>
+
+        <div class="form-group">
+          <label class="form-label">Bu Seviyede Nasıl Hissediyorsun?</label>
+          <div class="assess-grid">
+            <button type="button" class="assess-btn" id="assess-under" onclick="setExpAssessment('under')">Zorlanıyorum</button>
+            <button type="button" class="assess-btn selected-meet" id="assess-meet" onclick="setExpAssessment('meet')">Uyumluyum</button>
+            <button type="button" class="assess-btn" id="assess-over" onclick="setExpAssessment('over')">Aşıyorum</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="expNotesInput">Gözlem & Deneyim Notu</label>
+          <textarea id="expNotesInput" class="textarea" rows="2" placeholder="Örn: Seviye 2'de öğle uykusu ihtiyacım gerçekten bitti..."></textarea>
+        </div>
+
+        <button type="button" class="btn-primary" onclick="saveExpectationRecord()">Deneyim Testini Kaydet</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">◷ Beklenti & Kalibrasyon Geçmişi</div>
+        </div>
+        <div id="expHistoryContainer"></div>
       </div>
     </div>
 
-    <!-- TAB 3: LOG & NEW ENTRY -->
-    <div id="tab-log" class="hidden space-y-3">
-      <!-- Add Entry Form -->
-      <div class="ghibli-card rounded-xl p-3">
-        <h3 class="text-xs font-bold text-amber-400 mb-2 uppercase tracking-wider"><i class="fa-solid fa-pen-to-square mr-1"></i> Yeni Gün / Olay Girişi</h3>
-        <div class="space-y-2">
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[10px] text-stone-300">Olay / Gün Başlığı:</label>
-              <input type="text" id="entryTitle" placeholder="Örn: Gün 1: Temel Giriş" class="w-full bg-teal-900 border border-amber-500/20 rounded px-2 py-1 text-xs text-stone-200">
-            </div>
-            <div>
-              <label class="block text-[10px] text-stone-300">Kazanılan Toplam XP:</label>
-              <input type="number" id="entryXp" value="10" class="w-full bg-teal-900 border border-amber-500/20 rounded px-2 py-1 text-xs text-stone-200">
-            </div>
+    <!-- SEKME 3: GÜNLÜK & VERİ GİRİŞİ -->
+    <div id="pane-log" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">✎ Yeni Gün / Olay Ekle</div>
+        </div>
+
+        <div class="grid-2 form-group">
+          <div>
+            <label class="form-label" for="entryTitle">Gün / Olay Başlığı</label>
+            <input type="text" id="entryTitle" class="input" placeholder="Örn: Gün 1">
           </div>
           <div>
-            <label class="block text-[10px] text-stone-300">Stat Değişimleri (Örn: BEDEN: -2, ZİHİN: +3):</label>
-            <div id="statChangeInputs" class="grid grid-cols-2 gap-x-2 gap-y-1 bg-teal-950/50 p-2 rounded border border-teal-500/20">
-              <!-- Dynamically populated stat modifiers -->
-            </div>
+            <label class="form-label" for="entryXp">Günlük XP</label>
+            <input type="number" id="entryXp" class="input" value="15">
           </div>
-          <div>
-            <label class="block text-[10px] text-stone-300">Durum Etkileri (Virgülle ayır, Örn: BUFF: Odak Patlaması, DEBUFF: Uyku Borcu):</label>
-            <input type="text" id="entryStatus" placeholder="BUFF: Odak Patlaması, DEBUFF: Uyku Borcu" class="w-full bg-teal-900 border border-amber-500/20 rounded px-2 py-1 text-xs text-stone-200">
-          </div>
-          <div>
-            <label class="block text-[10px] text-stone-300">Sebep / Oyun Yöneticisi Değerlendirmesi:</label>
-            <textarea id="entryNotes" rows="2" placeholder="Örn: İş verimi harikaydı ancak uyku ve beslenme ödün verdi..." class="w-full bg-teal-900 border border-amber-500/20 rounded p-2 text-xs text-stone-200"></textarea>
-          </div>
-          <button onclick="addNewEntry()" class="w-full bg-green-600 hover:bg-green-500 text-white font-bold text-xs py-2 rounded-lg transition">
-            <i class="fa-solid fa-plus-circle mr-1"></i> Girişi Kaydet ve Hesapla
-          </button>
-        </div>
-      </div>
-
-      <!-- History Ledger -->
-      <div class="ghibli-card rounded-xl p-3">
-        <h3 class="text-xs font-bold text-amber-400 mb-2 uppercase tracking-wider"><i class="fa-solid fa-clock-rotate-left mr-1"></i> Neden Kaç Puan Verdik? (Günlük Akış)</h3>
-        <div id="logHistory" class="space-y-2 max-h-60 overflow-y-auto">
-          <!-- Dyn. generated -->
-        </div>
-      </div>
-    </div>
-
-  </div>
-
-  <!-- MODAL: RADAR CHART -->
-  <div id="radarModal" class="fixed inset-0 bg-black/80 flex items-center justify-center hidden z-50 p-4">
-    <div class="ghibli-card rounded-2xl p-4 w-full max-w-sm">
-      <div class="flex justify-between items-center mb-3">
-        <h3 class="fantasy-title text-base font-bold text-amber-300"><i class="fa-solid fa-chart-pie mr-1"></i> Yaşam Dengesi Radarı</h3>
-        <button onclick="toggleRadarModal()" class="text-stone-400 hover:text-white text-lg">&times;</button>
-      </div>
-      <div class="relative w-full aspect-square bg-teal-950/50 rounded-xl p-2 border border-teal-500/20">
-        <canvas id="radarChart"></canvas>
-      </div>
-      <button onclick="toggleRadarModal()" class="w-full bg-amber-500 text-teal-950 font-bold text-xs py-2 rounded-lg mt-3 transition">Kapat</button>
-    </div>
-  </div>
-
-  <!-- MODAL: SYNC BRIDGE (JSON) -->
-  <div id="syncModal" class="fixed inset-0 bg-black/80 flex items-center justify-center hidden z-50 p-4">
-    <div class="ghibli-card rounded-2xl p-4 w-full max-w-sm max-h-[85vh] overflow-y-auto">
-      <div class="flex justify-between items-center mb-3">
-        <h3 class="fantasy-title text-base font-bold text-amber-300"><i class="fa-solid fa-arrows-rotate mr-1"></i> Veri Köprüsü (JSON)</h3>
-        <button onclick="toggleSyncModal()" class="text-stone-400 hover:text-white text-lg">&times;</button>
-      </div>
-      
-      <div class="space-y-3 text-xs">
-        <div>
-          <span class="block text-stone-300 font-bold mb-1">1. Güncel Veriyi Kopyala (Sohbete Atmak İçin):</span>
-          <textarea id="syncExportArea" readonly class="w-full h-24 bg-teal-950 border border-amber-500/30 rounded p-2 text-[10px] text-stone-300 font-mono"></textarea>
-          <button onclick="copySyncData()" class="w-full bg-amber-500 hover:bg-amber-600 text-teal-950 font-bold py-1.5 rounded mt-1 transition">
-            <i class="fa-solid fa-copy"></i> Kopyala
-          </button>
-        </div>
-        
-        <div class="border-t border-teal-500/20 pt-2">
-          <span class="block text-stone-300 font-bold mb-1">2. Yeni Günü Aktar (Sohbetten Gelen JSON):</span>
-          <textarea id="syncImportArea" placeholder='Örn: { "day": 3, "xpGain": 15, "statChanges": { "BEDEN": +2, "ZİHİN": +3 }, "notes": "Günün özeti..." }' class="w-full h-24 bg-teal-950 border border-teal-500/30 rounded p-2 text-[10px] text-stone-300 font-mono"></textarea>
-          <button onclick="importSyncData()" class="w-full bg-green-600 hover:bg-green-500 text-white font-bold py-1.5 rounded mt-1 transition">
-            <i class="fa-solid fa-download"></i> Veriyi Uygulamaya İşle
-          </button>
         </div>
 
-        <div class="border-t border-teal-500/20 pt-2 flex gap-2">
-          <button onclick="downloadBackup()" class="flex-1 bg-teal-800 hover:bg-teal-700 text-white py-1.5 rounded text-[10px]">
-            <i class="fa-solid fa-file-export"></i> Yedek İndir (.json)
-          </button>
-          <button onclick="resetToZero()" class="flex-1 bg-red-900/60 hover:bg-red-800 text-red-200 py-1.5 rounded text-[10px] border border-red-500/30">
-            <i class="fa-solid fa-trash-can"></i> Sıfırla (Temiz Veri)
-          </button>
+        <div class="form-group">
+          <label class="form-label">Stat Değişimleri (± Puan)</label>
+          <div id="statChangeInputs" class="mod-grid"></div>
         </div>
+
+        <div class="form-group">
+          <label class="form-label" for="entryStatus">Durumlar (Virgülle ayır)</label>
+          <input type="text" id="entryStatus" class="input" placeholder="[BUFF] Odak Patlaması, [DEBUFF] Uyku Borcu">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="entryNotes">Neden Kaç Puan Verdik? (Açıklama)</label>
+          <textarea id="entryNotes" class="textarea" rows="3" placeholder="Hangi olay hangi statı neden artırdı veya düşürdü?"></textarea>
+        </div>
+
+        <button type="button" class="btn-green" onclick="addNewEntry()">+ Günü Kaydet ve Hesapla</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">▤ Neden Kaç Puan Verdik? (Günlük Akış)</div>
+        </div>
+        <div id="logHistory"></div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: ADD STATUS -->
-  <div id="statusModal" class="fixed inset-0 bg-black/80 flex items-center justify-center hidden z-50 p-4">
-    <div class="ghibli-card rounded-2xl p-4 w-full max-w-sm">
-      <div class="flex justify-between items-center mb-3">
-        <h3 class="font-bold text-amber-300 text-sm">Durum Etkisi (Buff / Debuff) Ekle</h3>
-        <button onclick="toggleStatusModal()" class="text-stone-400">&times;</button>
-      </div>
-      <div class="space-y-3 text-xs">
-        <div>
-          <label class="block text-stone-300 mb-1">Tür:</label>
-          <select id="statusType" class="w-full bg-teal-900 border border-amber-500/20 rounded p-1.5 text-stone-200">
-            <option value="BUFF">BUFF (Olumlu Etki)</option>
-            <option value="DEBUFF">DEBUFF (Olumsuz Etki)</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-stone-300 mb-1">Durum İsmi:</label>
-          <input type="text" id="statusName" placeholder="Örn: Uyku Borcu, Odak Patlaması" class="w-full bg-teal-900 border border-amber-500/20 rounded p-1.5 text-stone-200">
-        </div>
-        <button onclick="submitStatus()" class="w-full bg-amber-500 text-teal-950 font-bold py-2 rounded-lg transition">Ekle</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- DYNAMIC LEVEL UP NOTIFICATION -->
-  <div id="levelUpAlert" class="fixed top-10 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-teal-950 font-bold px-6 py-3 rounded-2xl border-2 border-white shadow-2xl z-50 hidden text-center animate-bounce">
-    <h4 class="fantasy-title text-base">🎉 SEVİYE ATLANDI! 🎉</h4>
-    <p id="levelUpText" class="text-xs font-sans mt-0.5">Karakter Seviye 2 Oldu!</p>
-  </div>
-
-  <!-- BOTTOM BAR NAVIGATION (FOR PWA) -->
-  <nav class="fixed bottom-0 left-0 right-0 bg-teal-950/95 border-t border-amber-500/20 py-2 px-4 flex justify-around items-center z-40 max-w-md mx-auto shadow-lg backdrop-blur-md">
-    <button onclick="switchTab('tab-stats')" class="flex flex-col items-center gap-0.5 text-amber-400">
-      <i class="fa-solid fa-id-card text-lg"></i>
-      <span class="text-[9px] font-bold">Karakter</span>
+  <!-- ALT NAVİGASYON -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" id="nav-stats" onclick="switchTab('stats')">
+      <span class="nav-icon">⚔</span>
+      <span>Karakter</span>
     </button>
-    <button onclick="switchTab('tab-expectations')" class="flex flex-col items-center gap-0.5 text-stone-400 hover:text-amber-300">
-      <i class="fa-solid fa-bullseye text-lg"></i>
-      <span class="text-[9px] font-bold">Beklentiler</span>
+    <button type="button" class="nav-btn" id="nav-expectations" onclick="switchTab('expectations')">
+      <span class="nav-icon">◎</span>
+      <span>Beklenti</span>
     </button>
-    <button onclick="switchTab('tab-log')" class="flex flex-col items-center gap-0.5 text-stone-400 hover:text-amber-300">
-      <i class="fa-solid fa-book-open text-lg"></i>
-      <span class="text-[9px] font-bold">Günlük</span>
+    <button type="button" class="nav-btn" id="nav-log" onclick="switchTab('log')">
+      <span class="nav-icon">▤</span>
+      <span>Günlük</span>
     </button>
-    <button onclick="toggleSyncModal()" class="flex flex-col items-center gap-0.5 text-stone-400 hover:text-amber-300">
-      <i class="fa-solid fa-arrows-rotate text-lg"></i>
-      <span class="text-[9px] font-bold">Veri Köprüsü</span>
+    <button type="button" class="nav-btn" id="nav-sync" onclick="toggleSyncModal()">
+      <span class="nav-icon">⇄</span>
+      <span>Köprü</span>
     </button>
   </nav>
 
+  <!-- MODAL: RADAR GRAFİĞİ -->
+  <div id="radarModal" class="modal-backdrop" onclick="backdropClose(event, 'radarModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title">Yaşam Dengesi Radarı</h3>
+        <button type="button" class="close-btn" onclick="toggleRadarModal()">&times;</button>
+      </div>
+      <div id="radarSvgWrap" style="width:100%;display:flex;justify-content:center;padding:8px 0;"></div>
+      <p id="radarSummaryText" style="font-size:12px;color:var(--text-muted);text-align:center;margin-top:8px;"></p>
+    </div>
+  </div>
+
+  <!-- MODAL: STAT DETAYI -->
+  <div id="statDetailModal" class="modal-backdrop" onclick="backdropClose(event, 'statDetailModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title" id="detailModalTitle">Stat Detayı</h3>
+        <button type="button" class="close-btn" onclick="closeStatDetail()">&times;</button>
+      </div>
+      <div id="detailModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: DURUM EKLE -->
+  <div id="statusModal" class="modal-backdrop" onclick="backdropClose(event, 'statusModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title">Durum Etkisi Ekle</h3>
+        <button type="button" class="close-btn" onclick="toggleStatusModal()">&times;</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="statusType">Tür</label>
+        <select id="statusType" class="select">
+          <option value="BUFF">BUFF (Olumlu Etki)</option>
+          <option value="DEBUFF">DEBUFF (Olumsuz Etki)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="statusName">Durum Adı</label>
+        <input type="text" id="statusName" class="input" placeholder="Örn: Odak Patlaması, Uyku Borcu">
+      </div>
+      <button type="button" class="btn-primary" onclick="submitStatus()">Durumu Ekle</button>
+    </div>
+  </div>
+
+  <!-- MODAL: VERİ KÖPRÜSÜ -->
+  <div id="syncModal" class="modal-backdrop" onclick="backdropClose(event, 'syncModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title">Veri Köprüsü (JSON)</h3>
+        <button type="button" class="close-btn" onclick="toggleSyncModal()">&times;</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">1. Güncel Durumu Kopyala (Sohbete Yapıştırmak İçin)</label>
+        <textarea id="syncExportArea" class="textarea mono" rows="5" readonly></textarea>
+        <button type="button" class="btn-primary" style="margin-top:8px;" onclick="copySyncData()">Veriyi Kopyala</button>
+      </div>
+
+      <div class="form-group" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--gold-dim);">
+        <label class="form-label">2. Sohbetten Gelen JSON Paketini İşle</label>
+        <textarea id="syncImportArea" class="textarea mono" rows="5" placeholder='{"daily_update": { ... }}'></textarea>
+        <button type="button" class="btn-green" style="margin-top:8px;" onclick="importSyncData()">Veriyi Uygulamaya Aktar</button>
+      </div>
+
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--gold-dim);display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" class="btn-secondary" style="justify-content:center;" onclick="downloadBackup()">Yedek İndir</button>
+        <button type="button" class="btn-secondary" style="justify-content:center;" onclick="triggerBackupRestore()">Yedek Yükle</button>
+        <button type="button" class="btn-secondary" style="justify-content:center;" onclick="clearPortrait()">Portreyi Temizle</button>
+        <button type="button" class="btn-danger" onclick="resetToZero()">Sıfırla</button>
+      </div>
+      <input type="file" id="backupFileInput" accept=".json,application/json" style="display:none">
+    </div>
+  </div>
+
   <script>
-    // --- 8 CORE STATS DEFINITION ---
-    const STATS_CONFIG = {
-      BEDEN: { label: 'BEDEN', icon: 'fa-dumbbell', color: 'from-red-500 to-amber-600', textCol: 'text-red-400',
-        expectations: {
-          1: "Temel fiziksel farkındalık; gün içi yorgunluk dalgalanmaları doğal.",
-          2: "Öğle uykusu ihtiyacı biter; temel gün içi zindelik seviyesi sabittir.",
-          3: "Antrenman sonrası 12 saatte tam toparlanma, sabahları alarm çalmadan dinç uyanma.",
-          4: "Yüksek metabolik direnç, haftalık 4+ gün kesintisiz yüksek fiziksel yük taşıma.",
-          5: "Gelişmiş kardiyovasküler kapasite, derin uyku döngülerinde tam stabilite.",
-          6: "Ekstrem fiziksel direnç (Örn: 100 kg ağırlık kaldırabilme/zorlu doğa direnci)."
-        }
-      },
-      ZİHİN: { label: 'ZİHİN', icon: 'fa-brain', color: 'from-cyan-400 to-blue-500', textCol: 'text-cyan-400',
-        expectations: {
-          1: "Sığ odaklanma; 20-30 dakika kesintisiz çalışabilme kapasitesi.",
-          2: "Günde 2 saat kesintisiz derin çalışma (Deep Work) ve zihinsel akış.",
-          3: "Günde 4-5 saat yüksek verimli odaklanma; dış uyaranlara karşı zihinsel direnç.",
-          4: "Karmaşık bilişsel problemleri 3+ saat kesintisiz çözebilme; yüksek sentez gücü.",
-          5: "Çoklu odak yönetimi; gün boyu mental yorulmama ve berraklık.",
-          6: "Üstün zihinsel strateji ve problem çözme; kriz anlarında sarsılmaz bilişsel sükunet."
-        }
-      },
-      İRADE: { label: 'İRADE', icon: 'fa-bolt', color: 'from-yellow-400 to-orange-500', textCol: 'text-yellow-400',
-        expectations: {
-          1: "Anlık dürtülere karşı temel direnç; rutine başlama zorluğu.",
-          2: "Yemek ve uyku zamanlamasında dürtü kontrolü; plana sadık kalma başlangıcı.",
-          3: "Zor işleri ertelemeden hemen tamamlama; 14+ günlük kesintisiz rutin istikrarı.",
-          4: "Dürtüsel harcama ve ekran bağımlılıklarında tam kontrol; iradeli vazgeçiş gücü.",
-          5: "Ekstrem konfor alanından çıkış direnci; zorlu yaşam koşullarında tavizsiz rutin.",
-          6: "Demir irade; hedeflere giden yolda dışsal cazibelerin tamamen etkisiz kalması."
-        }
-      },
-      KARAKTER: { label: 'KARAKTER', icon: 'fa-balance-scale', color: 'from-amber-400 to-yellow-600', textCol: 'text-amber-400',
-        expectations: {
-          1: "Temel etik farkındalık; çıkar çatışmasında zaman zaman bocalama.",
-          2: "Zor durumlarda dürüstlük; başkalarının bakış açısını dinleme eğilimi.",
-          3: "Kendi hatasını açıkça kabul edebilme; öfke ve ego yönetiminde belirgin olgunluk.",
-          4: "Adalet ve erdemi kendi çıkarının önünde tutma; dedikodu ve önyargıya sıfır tolerans.",
-          5: "Doğal liderlik ve güvenilirlik; çevresine adalet ve güven aşılayan sarsılmaz duruş.",
-          6: "Yüksek bilgelik ve erdem; her koşulda doğru ve adil olanı ödünsüz savunma."
-        }
-      },
-      BAĞLAR: { label: 'BAĞLAR', icon: 'fa-people-group', color: 'from-green-400 to-emerald-600', textCol: 'text-green-400',
-        expectations: {
-          1: "Sosyal ilişkilerde reaktif olma; sadece ihtiyaç halinde iletişim kurma.",
-          2: "Sevdiklerine haftada birkaç gün kaliteli ve bölünmemiş zaman ayırma.",
-          3: "Derin aktif dinleme; ilişkilerdeki çatışmaları olgunlukla ve empatiyle çözme.",
-          4: "Kişisel bağları besleme; sevdiklerinin duygusal ihtiyaçlarını fark edip destek olma.",
-          5: "Sosyal çevrede ilham veren, birleştirici ve onarıcı sevgi/bağ köprüsü olma.",
-          6: "Yüksek duygusal zeka; çevresiyle sarsılmaz, besleyici ve derin sevgi bağları."
-        }
-      },
-      VİZYON: { label: 'VİZYON', icon: 'fa-compass', color: 'from-purple-400 to-indigo-600', textCol: 'text-purple-400',
-        expectations: {
-          1: "Günübirlik planlama; uzun vadeli hedeflerin belirsiz olması.",
-          2: "3 aylık hedefleri belirleme ve haftalık somut adımlarla ilerleme.",
-          3: "Gelecek vizyonuna bağlı stratejik eylem planı; görev delegasyonu/liderlik.",
-          4: "Yıllık hedeflerin %80 başarıyla hayata geçmesi; vizyoner projeler üretme.",
-          5: "Kendi ekosistemini kurma; başkalarının da hedeflerine yürümesini sağlayan vizyon.",
-          6: "Yaşam vizyonunu tamamen hayata geçirme; nesiller boyu kalıcı iz bırakan üretim."
-        }
-      },
-      ÇOCUKSU RUH: { label: 'ÇOCUKSU RUH', icon: 'fa-paper-plane', color: 'from-teal-400 to-cyan-500', textCol: 'text-teal-400',
-        expectations: {
-          1: "Hayatın ciddiyeti altında kaybolma; merak ve oyun duygusunun zayıf olması.",
-          2: "Küçük şeylerden heyecan duyma; yeni hobi veya rutin deneme merakı.",
-          3: "Gülümseme ve neşeyi koruma; saçma/keyifli anlar ve oyunlarla stres eritme.",
-          4: "Saf merak ve öğrenme iştahı; önyargısız dünyayı keşfetme tutkusu.",
-          5: "Yaratıcı spontanlık; her yaşta oyun oynayabilme ve hayata heyecan katabilme.",
-          6: "Kalıcı içsel neşe ve berraklık; hayatın her anında merak, mizah ve taze heyecan."
-        }
-      },
-      KALP: { label: 'KALP', icon: 'fa-heart', color: 'from-rose-400 to-red-500', textCol: 'text-rose-400',
-        expectations: {
-          1: "Zihinsel şüpheler, vesveseler; iç huzurun kolayca sarsılması.",
-          2: "İbadet ve maneviyatta istikrar arayışı; vesveselerle mücadele başlangıcı.",
-          3: "İçsel huzur ve sade inanç bağı; vesveselerin etkisini yitirmesi, dinginlik.",
-          4: "Sarsılmaz iç sükunet; şükür ve rıza bilincinin günlük eylemlere yansıması.",
-          5: "Kalp temizliği ve yüksek vicdan; içsel dünya ile dışsal eylemlerin tam uyumu.",
-          6: "Tam içsel huzur, saf inanç bağı; vesvesesiz, dingin ve şefkat dolu bir kalbi varlık."
-        }
-      }
-    };
+    (function () {
+      'use strict';
 
-    // --- STATE MANAGER ---
-    let appState = {
-      character: {
-        name: "Yolun Başındaki Yolcu",
-        title: "Çaylak Arayışçı",
-        level: 1,
-        xp: 0,
-        recordLevel: 1,
-        totalStatLevels: 0,
-        portrait: ""
-      },
-      stats: {
-        BEDEN: { score: 0, level: 1, xp: 0, recordLevel: 1, history: [] },
-        ZİHİN: { score: 0, level: 1, xp: 0, recordLevel: 1, history: [] },
-        İRADE: { score: 0, level: 1, xp: 0, recordLevel: 1, history: [] },
-        KARAKTER: { score: 0, level: 1, xp: 0, recordLevel: 1, history: [] },
-        BAĞLAR: { score: 0, level: 1, xp: 0, recordLevel: 1, history: [] },
-        VİZYON: { score: 0, level: 1, xp: 0, recordLevel: 1, history: [] },
-        ÇOCUKSU RUH: { score: 0, level: 1, xp: 0, recordLevel: 1, history: [] },
-        KALP: { score: 0, level: 1, xp: 0, recordLevel: 1, history: [] }
-      },
-      statuses: [],
-      history: [],
-      expectations: {},
-      currentDay: 0
-    };
+      var STORAGE_KEY = 'liferpg_state_v3_1';
+      var DB_NAME = 'LifeRPG_MediaDB';
+      var STORE_NAME = 'media';
 
-    // --- FORMULA FOR UNLIMITED STAT LEVELS ---
-    // Required XP to level up from L to L+1:
-    function getXpRequiredForStatLevel(L) {
-      if (L < 1) return 10;
-      return Math.floor(10 * Math.pow(L, 1.35));
-    }
-
-    // --- EXPECTATION GENERATOR (UNLIMITED) ---
-    function getExpectationText(statKey, level) {
-      const config = STATS_CONFIG[statKey];
-      if (config.expectations[level]) {
-        return config.expectations[level];
-      }
-      // Extrapolated for levels > 6
-      const base = config.expectations[6] || "İleri düzey yetkinlik.";
-      return `${base} (Seviye ${level} İleri Kapasite: Olağanüstü istikrar, sıfır direnç, çevresine rehberlik etme ve bu alanda tam yetkinlik/ustalık).`;
-    }
-
-    // --- INITIALIZE & LOCALSTORAGE ---
-    window.onload = function() {
-      loadFromLocalStorage();
-      buildParticles();
-      renderStats();
-      renderStatus();
-      renderHistory();
-      updateCharacterProgress();
-      initExpectationTab();
-      initRadarChart();
-    };
-
-    function saveToLocalStorage() {
-      localStorage.setItem('yolcu_rpg_state_v3', JSON.stringify(appState));
-      updateSyncArea();
-    }
-
-    function loadFromLocalStorage() {
-      const data = localStorage.getItem('yolcu_rpg_state_v3');
-      if (data) {
-        try {
-          appState = JSON.parse(data);
-          if (appState.character.portrait) {
-            document.getElementById('charPortrait').src = appState.character.portrait;
+      var STATS_CONFIG = {
+        "BEDEN": {
+          id: "beden",
+          label: "BEDEN",
+          icon: "💪",
+          gradient: "linear-gradient(90deg, #ef4444, #f59e0b)",
+          expectations: {
+            1: "Temel fiziksel farkındalık; gün içi enerji dalgalanmaları doğal.",
+            2: "Öğle uykusu ihtiyacı biter; temel gün içi zindelik sabitlenir.",
+            3: "Antrenman sonrası hızlı toparlanma; alarmdan önce dinç uyanma.",
+            4: "Haftada 4+ gün yüksek fiziksel kapasite ve temiz beslenme istikrarı.",
+            5: "Yüksek kardiyovasküler dayanıklılık ve derin uyku stabilitesi.",
+            6: "Yüksek fiziksel güç direnci (Örn: 100 kg ağırlık/zorlu yük kaldırabilme)."
           }
+        },
+        "ZİHİN": {
+          id: "zihin",
+          label: "ZİHİN",
+          icon: "🧠",
+          gradient: "linear-gradient(90deg, #38bdf8, #3b82f6)",
+          expectations: {
+            1: "25-30 dakikalık bloklarda odaklanma; dikkat dağılmasına açık.",
+            2: "Günde 2 saat kesintisiz derin çalışma ve zihinsel akış.",
+            3: "Günde 4-5 saat yüksek verimli çalışma ve dış uyaranlara direnç.",
+            4: "Karmaşık problemleri uzun süre kesintisiz analiz edebilme.",
+            5: "Gün boyu zihinsel berraklık ve düşük mental yorgunluk.",
+            6: "Kriz anlarında sarsılmaz stratejik sükunet ve yüksek sentez gücü."
+          }
+        },
+        "İRADE": {
+          id: "irade",
+          label: "İRADE",
+          icon: "⚡",
+          gradient: "linear-gradient(90deg, #facc15, #f97316)",
+          expectations: {
+            1: "Anlık dürtülere karşı temel farkındalık; rutine başlama aşaması.",
+            2: "Uyku saati ve gece atıştırmalıklarında belirgin dürtü kontrolü.",
+            3: "Zor işleri ertelemeden tamamlama; 14 gün kesintisiz rutin sadakati.",
+            4: "Ekran ve dürtüsel kaçamaklarda tam kontrol; planına sadık kalma.",
+            5: "Konfor alanından düzenli çıkış; yorgunken bile temel ilkeleri koruma.",
+            6: "Demir disiplin; dışsal cazibelerin hedefleri saptıramaması."
+          }
+        },
+        "KARAKTER": {
+          id: "karakter",
+          label: "KARAKTER",
+          icon: "⚖️",
+          gradient: "linear-gradient(90deg, #fbbf24, #d97706)",
+          expectations: {
+            1: "Temel etik duyarlılık; stres altında zaman zaman tepkisel olma.",
+            2: "Zor durumlarda dürüstlük ve başkalarının perspektifini gözetme.",
+            3: "Hatayı açıkça sahiplenme; ego ve öfke yönetiminde olgunluk.",
+            4: "Adaleti kişisel rahatın önünde tutma; önyargıdan uzak duruş.",
+            5: "Çevresine güven ve adalet duygusu veren tutarlı liderlik.",
+            6: "Her koşulda ölçülü, adil ve ilkeli duruş."
+          }
+        },
+        "BAĞLAR": {
+          id: "baglar",
+          label: "BAĞLAR",
+          icon: "🤝",
+          gradient: "linear-gradient(90deg, #34d399, #059669)",
+          expectations: {
+            1: "Sosyal ilişkilerde daha çok tepkisel ve plansız iletişim.",
+            2: "Sevdiklerine düzenli olarak telefonsuz, kaliteli vakit ayırma.",
+            3: "Derin dinleme ve gerginlikleri kırıcı olmadan çözebilme.",
+            4: "Sevdiklerinin ihtiyaçlarını önceden fark edip aktif destek olma.",
+            5: "Çevresinde birleştirici, onarıcı ve güven veren bağ kurucu olma.",
+            6: "Sarsılmaz, derin ve besleyici ilişkiler ağı."
+          }
+        },
+        "VİZYON": {
+          id: "vizyon",
+          label: "VİZYON",
+          icon: "🧭",
+          gradient: "linear-gradient(90deg, #a78bfa, #6366f1)",
+          expectations: {
+            1: "Günübirlik ilerleme; uzun vadeli rotanın netleşme aşaması.",
+            2: "Aylık hedefleri belirleyip haftalık somut adımlar atma.",
+            3: "Stratejik planlama, yetki devri ve düzenli kişisel üretim.",
+            4: "Yıllık hedeflerin büyük kısmını somut çıktılara dönüştürme.",
+            5: "Kendi sistemlerini kurma ve başkalarına da yön açma.",
+            6: "Uzun vadeli yaşam vizyonunu kalıcı eserlere dönüştürme."
+          }
+        },
+        "ÇOCUKSU RUH": {
+          id: "cocuksu_ruh",
+          label: "ÇOCUKSU RUH",
+          icon: "✈️",
+          gradient: "linear-gradient(90deg, #2dd4bf, #06b6d4)",
+          expectations: {
+            1: "Günlük ciddiyet içinde oyun ve merak alanının daralması.",
+            2: "Küçük rutinlerden keyif alma ve yeni şeylere merak duyma.",
+            3: "Oyun, mizah ve neşeli anlarla stresi doğal şekilde eritme.",
+            4: "Taze merak ve önyargısız keşfetme heyecanını canlı tutma.",
+            5: "Yaratıcı spontanlık ve hayata oyun enerjisi katabilme.",
+            6: "Her koşulda korunan içsel neşe, hafiflik ve merak duygusu."
+          }
+        },
+        "KALP": {
+          id: "kalp",
+          label: "KALP",
+          icon: "❤️",
+          gradient: "linear-gradient(90deg, #fb7185, #e11d48)",
+          expectations: {
+            1: "Zihinsel şüphe ve vesveselerin iç huzuru kolayca bulandırması.",
+            2: "İnanç bağında sadelik arayışı ve vesveseyi fark edip durdurma.",
+            3: "Vesveselerin zayıflaması; ibadet ve niyette sakin, samimi duruş.",
+            4: "Şükür ve sükunetin günlük hayatın akışına doğal yansıması.",
+            5: "İç dünya ile günlük eylemler arasında yüksek samimiyet ve uyum.",
+            6: "Sade, berrak, dingin ve güven dolu kalp huzuru."
+          }
+        }
+      };
+
+      var STAT_KEYS = Object.keys(STATS_CONFIG);
+      var KEY_BY_ID = {};
+      STAT_KEYS.forEach(function (k) {
+        KEY_BY_ID[STATS_CONFIG[k].id] = k;
+      });
+
+      function createDefaultState() {
+        var stats = {};
+        STAT_KEYS.forEach(function (k) {
+          stats[k] = {
+            score: 0,
+            level: 1,
+            xp: 0,
+            recordLevel: 1,
+            expectationOffset: 0,
+            history: []
+          };
+        });
+        return {
+          character: {
+            name: "Yolun Başındaki Yolcu",
+            level: 1,
+            recordLevel: 1,
+            totalStatLevelUps: 0
+          },
+          stats: stats,
+          statuses: [],
+          history: [],
+          expectations: {},
+          currentDay: 0
+        };
+      }
+
+      var appState = createDefaultState();
+      var selectedAssessment = 'meet';
+      var toastTimer = null;
+
+      /* --- YARDIMCILAR --- */
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        var el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove('show');
+        }, 2800);
+      }
+
+      /* Sınırsız & Gittikçe Zorlaşan Seviye Formülü */
+      function getXpRequiredForLevel(level) {
+        var L = Math.max(1, level);
+        return Math.floor(10 * Math.pow(L, 1.35));
+      }
+
+      function getExpectationText(statKey, effectiveLevel) {
+        var lvl = Math.max(1, effectiveLevel);
+        var conf = STATS_CONFIG[statKey];
+        if (conf.expectations[lvl]) {
+          return conf.expectations[lvl];
+        }
+        return conf.expectations[6] + " (Seviye " + lvl + " İleri Kademe: Üst düzey ustalık, tam istikrar ve çevrene örnek olan kalıcı kapasite.)";
+      }
+
+      function getTitleForLevel(lvl) {
+        if (lvl <= 1) return "Çaylak Arayışçı";
+        if (lvl <= 2) return "Uyanan Yolcu";
+        if (lvl <= 4) return "Dengeli Mimar";
+        if (lvl <= 6) return "Demir İrade";
+        if (lvl <= 9) return "Yaşam Ustası";
+        return "Efsanevi Önder";
+      }
+
+      /* --- DEPOLAMA --- */
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
         } catch (e) {
-          console.error("Yükleme hatası:", e);
+          showToast("Kayıt sırasında depolama uyarısı oluştu.");
+        }
+        updateSyncArea();
+      }
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          var base = createDefaultState();
+          appState = Object.assign(base, parsed);
+          appState.character = Object.assign(base.character, parsed.character || {});
+          STAT_KEYS.forEach(function (k) {
+            appState.stats[k] = Object.assign(base.stats[k], (parsed.stats && parsed.stats[k]) || {});
+          });
+        } catch (e) {
+          appState = createDefaultState();
         }
       }
-    }
 
-    // --- RENDER STATS ---
-    function renderStats() {
-      const container = document.getElementById('statsGrid');
-      container.innerHTML = '';
-      
-      Object.keys(STATS_CONFIG).forEach(key => {
-        const conf = STATS_CONFIG[key];
-        const stat = appState.stats[key];
-        const reqXp = getXpRequiredForStatLevel(stat.level);
-        const progressPct = Math.min(100, Math.max(0, (stat.xp / reqXp) * 100));
-        const recordText = stat.recordLevel > stat.level ? ` <span class="text-[9px] text-amber-500 font-bold">👑 Rekor: Sv. ${stat.recordLevel}</span>` : '';
-        
-        const row = document.createElement('div');
-        row.className = 'ghibli-card rounded-xl p-3 flex flex-col transition hover:border-amber-400';
-        row.innerHTML = `
-          <div class="flex justify-between items-center mb-1.5">
-            <div class="flex items-center gap-2">
-              <span class="w-8 h-8 rounded-lg bg-teal-950/80 border border-amber-500/30 flex items-center justify-center text-amber-300">
-                <i class="fa-solid ${conf.icon}"></i>
-              </span>
-              <div>
-                <span class="text-xs font-bold text-stone-200">${conf.label}</span>
-                <div class="text-[10px] text-stone-400">
-                  <span class="text-amber-400 font-semibold">Sv. ${stat.level}</span>${recordText}
-                </div>
-              </div>
-            </div>
-            
-            <div class="text-right">
-              <span class="text-sm font-bold ${stat.score >= 0 ? 'text-green-400' : 'text-red-400'}">
-                ${stat.score >= 0 ? '+' : ''}${stat.score} Puan
-              </span>
-              <div class="text-[9px] text-stone-400">XP: ${stat.xp} / ${reqXp}</div>
-            </div>
-          </div>
-          
-          <!-- Progress Bar -->
-          <div class="w-full bg-teal-950 rounded-full h-1.5 overflow-hidden border border-amber-500/10">
-            <div class="bg-gradient-to-r ${conf.color} h-full transition-all duration-500" style="width: ${progressPct}%"></div>
-          </div>
-        `;
-        container.appendChild(row);
-      });
-    }
+      /* --- INDEXEDDB PORTRE (GIF / VİDEO / FOTO) --- */
+      function openMediaDB(cb) {
+        if (!window.indexedDB) { cb(null); return; }
+        var req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = function (e) {
+          var db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = function (e) { cb(e.target.result); };
+        req.onerror = function () { cb(null); };
+      }
 
-    // --- RECALCULATE CHARACTER PROGRESS ---
-    function updateCharacterProgress() {
-      let totalStatLevels = 0;
-      Object.keys(appState.stats).forEach(k => {
-        totalStatLevels += appState.stats[k].level;
-      });
-      appState.character.totalStatLevels = totalStatLevels;
-      
-      // Every 8 stat level-ups = +1 character level
-      const newCharLevel = 1 + Math.floor((totalStatLevels - 8) / 8);
-      const statLevelsTowardNext = (totalStatLevels - 8) % 8;
-      
-      if (newCharLevel > appState.character.level) {
-        showLevelUpAlert(newCharLevel);
-        appState.character.level = newCharLevel;
-        if (newCharLevel > appState.character.recordLevel) {
-          appState.character.recordLevel = newCharLevel;
+      function savePortraitMedia(blob, type) {
+        openMediaDB(function (db) {
+          if (!db) return;
+          var tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put({ blob: blob, type: type }, 'portrait');
+        });
+      }
+
+      function loadPortraitMedia() {
+        openMediaDB(function (db) {
+          if (!db) return;
+          var tx = db.transaction(STORE_NAME, 'readonly');
+          var req = tx.objectStore(STORE_NAME).get('portrait');
+          req.onsuccess = function () {
+            if (req.result && req.result.blob) {
+              renderPortraitBlob(req.result.blob, req.result.type);
+            }
+          };
+        });
+      }
+
+      function renderPortraitBlob(blob, mimeType) {
+        var box = document.getElementById('portraitBox');
+        var url = URL.createObjectURL(blob);
+        if (mimeType && mimeType.indexOf('video/') === 0) {
+          box.innerHTML = '<video autoplay loop muted playsinline src="' + url + '"></video>';
+        } else {
+          box.innerHTML = '<img src="' + url + '" alt="Karakter Portresi">';
         }
-      } else if (newCharLevel < appState.character.level) {
-        appState.character.level = newCharLevel;
       }
-      
-      document.getElementById('charLevelBadge').innerText = `SV. ${appState.character.level}`;
-      document.getElementById('charName').innerText = appState.character.name;
-      document.getElementById('charTitle').innerText = getTitleForLevel(appState.character.level);
-      document.getElementById('totalStatLevels').innerText = `${totalStatLevels} Toplam Stat Seviyesi`;
-      document.getElementById('charXpText').innerText = `${statLevelsTowardNext} / 8 Stat Seviyesi (+1 Seviye için)`;
-      document.getElementById('charXpBar').style.width = `${(statLevelsTowardNext / 8) * 100}%`;
-      
-      // Calculate Life Balance Index
-      let sum = 0;
-      Object.keys(appState.stats).forEach(k => sum += appState.stats[k].score);
-      const avgScore = sum / 8;
-      const baseIndex = Math.min(100, Math.max(0, Math.round(50 + avgScore * 3)));
-      document.getElementById('balanceScore').innerText = baseIndex;
-      
-      let text = "Stabil";
-      let col = "text-amber-400";
-      if (baseIndex >= 75) { text = "Mükemmel & Canlı"; col = "text-green-400"; }
-      else if (baseIndex >= 60) { text = "Dengeli"; col = "text-emerald-400"; }
-      else if (baseIndex < 40) { text = "Kriz & Yorgunluk"; col = "text-red-400"; }
-      
-      document.getElementById('balanceText').innerText = text;
-      document.getElementById('balanceText').className = `text-[10px] bg-teal-950/80 px-2 py-0.5 rounded-full font-semibold ${col}`;
-    }
 
-    function getTitleForLevel(lvl) {
-      if (lvl <= 1) return "Çaylak Arayışçı";
-      if (lvl <= 3) return "Dengeli Yolcu";
-      if (lvl <= 5) return "Demir İradeli Gezgin";
-      if (lvl <= 8) return "Yaşam Ustası";
-      return "Efsanevi Önder";
-    }
-
-    function showLevelUpAlert(lvl) {
-      const alert = document.getElementById('levelUpAlert');
-      document.getElementById('levelUpText').innerText = `Karakter Seviye ${lvl} Oldu! 🎉`;
-      alert.classList.remove('hidden');
-      setTimeout(() => alert.classList.add('hidden'), 4000);
-    }
-
-    // --- RENDER STATUS (BUFF/DEBUFF) ---
-    function renderStatus() {
-      const container = document.getElementById('statusContainer');
-      container.innerHTML = '';
-      if (appState.statuses.length === 0) {
-        container.innerHTML = '<p class="text-xs text-stone-400 italic">Aktif durum yok. Günlük girişlerle oluşacak.</p>';
-        return;
+      function clearPortrait() {
+        openMediaDB(function (db) {
+          if (db) {
+            var tx = db.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).delete('portrait');
+          }
+          document.getElementById('portraitBox').innerHTML =
+            '<div class="portrait-placeholder"><div style="font-size:22px;margin-bottom:2px;">✨</div>GIF / FOTO<br>YÜKLE</div>';
+          showToast("Portre temizlendi.");
+        });
       }
-      appState.statuses.forEach((s, idx) => {
-        const isBuff = s.toUpperCase().includes('BUFF');
-        const bg = isBuff ? 'bg-green-500/20 border-green-500/40 text-green-300' : 'bg-red-500/20 border-red-500/40 text-red-300';
-        const badge = document.createElement('span');
-        badge.className = `text-[10px] px-2 py-0.5 rounded border ${bg} flex items-center gap-1`;
-        badge.innerHTML = `
-          <span>${s}</span>
-          <button onclick="removeStatus(${idx})" class="hover:text-white font-bold">&times;</button>
-        `;
-        container.appendChild(badge);
-      });
-    }
 
-    function addStatusModal() {
-      document.getElementById('statusModal').classList.remove('hidden');
-    }
-    function toggleStatusModal() {
-      document.getElementById('statusModal').classList.add('hidden');
-    }
-    function submitStatus() {
-      const type = document.getElementById('statusType').value;
-      const name = document.getElementById('statusName').value.trim();
-      if (name) {
-        appState.statuses.push(`[${type}] ${name}`);
-        saveToLocalStorage();
-        renderStatus();
-        toggleStatusModal();
-        document.getElementById('statusName').value = '';
+      /* --- RENDER FONKSİYONLARI --- */
+      function renderAll() {
+        renderHero();
+        renderStatuses();
+        renderStats();
+        renderLogHistory();
+        initExpectationSelect();
+        loadExpectationTest();
+        updateSyncArea();
       }
-    }
-    function removeStatus(idx) {
-      appState.statuses.splice(idx, 1);
-      saveToLocalStorage();
-      renderStatus();
-    }
 
-    // --- RENDER HISTORY LOG ---
-    function renderHistory() {
-      const container = document.getElementById('logHistory');
-      container.innerHTML = '';
-      if (appState.history.length === 0) {
-        container.innerHTML = '<p class="text-xs text-stone-400 italic text-center py-4">Henüz giriş yapılmadı. "Veri Köprüsü" veya yukarıdan ilk günü girin.</p>';
-        return;
+      function renderHero() {
+        var totalGained = 0;
+        var sumScore = 0;
+        var negativeCount = 0;
+
+        STAT_KEYS.forEach(function (k) {
+          var s = appState.stats[k];
+          totalGained += Math.max(0, s.level - 1);
+          sumScore += s.score;
+          if (s.score < 0) negativeCount += 1;
+        });
+
+        appState.character.totalStatLevelUps = totalGained;
+        var prevLevel = appState.character.level;
+        var newLevel = 1 + Math.floor(totalGained / 8);
+        var crystalsFilled = totalGained % 8;
+
+        appState.character.level = newLevel;
+        if (newLevel > appState.character.recordLevel) {
+          appState.character.recordLevel = newLevel;
+        }
+        if (newLevel > prevLevel) {
+          showToast("🎉 SEVİYE ATLANDI! Karakter Seviye " + newLevel + " oldu!");
+        } else if (newLevel < prevLevel) {
+          showToast("⚠ Seviye Düştü! Karakter Seviye " + newLevel + " oldu.");
+        }
+
+        document.getElementById('dayBadge').textContent =
+          appState.currentDay === 0 ? "GÜN 0 • SIFIR MODEL" : "GÜN " + appState.currentDay + " • SEVİYE " + newLevel;
+        document.getElementById('charLevelBadge').textContent = "SV. " + newLevel;
+        document.getElementById('charName').textContent = appState.character.name;
+        document.getElementById('charTitle').textContent = getTitleForLevel(newLevel);
+        document.getElementById('totalStatLevels').textContent = totalGained + " Stat Artışı";
+        document.getElementById('charXpText').textContent = crystalsFilled + " / 8 Stat Sv.";
+
+        var crystalsHtml = '';
+        for (var i = 0; i < 8; i++) {
+          crystalsHtml += '<div class="crystal' + (i < crystalsFilled ? ' filled' : '') + '"></div>';
+        }
+        document.getElementById('crystalsRow').innerHTML = crystalsHtml;
+
+        /* Bileşik Anlık Durum Endeksi */
+        var avg = sumScore / STAT_KEYS.length;
+        var indexVal = Math.max(0, Math.min(100, Math.round(50 + avg * 4 + totalGained * 1.5 - negativeCount * 2)));
+        var statusLabel = "Başlangıç";
+        var color = "#e0b956";
+
+        if (appState.currentDay > 0) {
+          if (indexVal >= 75) { statusLabel = "Zinde & Güçlü"; color = "#34d399"; }
+          else if (indexVal >= 58) { statusLabel = "Dengeli & Canlı"; color = "#2dd4bf"; }
+          else if (indexVal >= 42) { statusLabel = "Dalgalı / Dikkat"; color = "#fbbf24"; }
+          else { statusLabel = "Yorgun / Toparlanma"; color = "#f87171"; }
+        }
+
+        var scoreEl = document.getElementById('balanceScore');
+        var textEl = document.getElementById('balanceText');
+        scoreEl.textContent = indexVal;
+        scoreEl.style.color = color;
+        textEl.textContent = statusLabel;
+        textEl.style.color = color;
       }
-      
-      appState.history.slice().reverse().forEach(entry => {
-        const row = document.createElement('div');
-        row.className = 'bg-teal-950/60 p-2.5 rounded-lg border border-amber-500/10 text-xs';
-        
-        let statChangesStr = '';
-        if (entry.statChanges) {
-          Object.keys(entry.statChanges).forEach(k => {
-            const v = entry.statChanges[k];
-            if (v !== 0) {
-              const col = v > 0 ? 'text-green-400' : 'text-red-400';
-              statChangesStr += `<span class="${col} font-bold mr-2">${k}: ${v > 0 ? '+' : ''}${v}</span>`;
+
+      function renderStatuses() {
+        var container = document.getElementById('statusContainer');
+        if (!appState.statuses || appState.statuses.length === 0) {
+          container.innerHTML = '<p class="empty-note">Henüz aktif durum yok. Günlük girişlerle oluşacak.</p>';
+          return;
+        }
+        var html = '';
+        appState.statuses.forEach(function (s, idx) {
+          var upper = s.toUpperCase();
+          var isDebuff = upper.indexOf('DEBUFF') !== -1;
+          var cls = isDebuff ? 'debuff' : 'buff';
+          html += '<span class="status-chip ' + cls + '">' +
+            '<span>' + esc(s) + '</span>' +
+            '<button type="button" class="status-remove" onclick="removeStatus(' + idx + ')">&times;</button>' +
+          '</span>';
+        });
+        container.innerHTML = html;
+      }
+
+      function renderStats() {
+        var grid = document.getElementById('statsGrid');
+        var html = '';
+        STAT_KEYS.forEach(function (k) {
+          var conf = STATS_CONFIG[k];
+          var stat = appState.stats[k];
+          var req = getXpRequiredForLevel(stat.level);
+          var pct = Math.max(0, Math.min(100, Math.round((stat.xp / req) * 100)));
+          var scoreClass = stat.score > 0 ? 'score-pos' : (stat.score < 0 ? 'score-neg' : 'score-zero');
+          var scorePrefix = stat.score > 0 ? '+' : '';
+          var recordBadge = stat.recordLevel > stat.level
+            ? '<span class="stat-record">👑 Rekor Sv.' + stat.recordLevel + '</span>'
+            : '';
+
+          html += '<div class="stat-card" onclick="openStatDetail(\'' + conf.id + '\')">' +
+            '<div class="stat-top">' +
+              '<div class="stat-left">' +
+                '<div class="stat-icon">' + conf.icon + '</div>' +
+                '<div>' +
+                  '<div class="stat-name">' + esc(conf.label) + '</div>' +
+                  '<div class="stat-sub"><span class="stat-lvl">Sv. ' + stat.level + '</span>' + recordBadge + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="stat-right">' +
+                '<div class="stat-score ' + scoreClass + '">' + scorePrefix + stat.score + '</div>' +
+                '<div class="stat-xp">XP ' + stat.xp + ' / ' + req + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="progress-track">' +
+              '<div class="progress-fill" style="width:' + pct + '%;background:' + conf.gradient + ';"></div>' +
+            '</div>' +
+          '</div>';
+        });
+        grid.innerHTML = html;
+      }
+
+      function buildStatModifierInputs() {
+        var wrap = document.getElementById('statChangeInputs');
+        var html = '';
+        STAT_KEYS.forEach(function (k) {
+          var conf = STATS_CONFIG[k];
+          html += '<div class="mod-item">' +
+            '<span>' + conf.icon + ' ' + esc(conf.label) + '</span>' +
+            '<input type="number" class="mod-input" id="mod-' + conf.id + '" value="0">' +
+          '</div>';
+        });
+        wrap.innerHTML = html;
+      }
+
+      function renderLogHistory() {
+        var wrap = document.getElementById('logHistory');
+        if (!appState.history || appState.history.length === 0) {
+          wrap.innerHTML = '<p class="empty-note">Henüz gün kaydı yok. Yukarıdan ekle veya Veri Köprüsünden JSON aktar.</p>';
+          return;
+        }
+        var html = '';
+        appState.history.slice().reverse().forEach(function (item) {
+          var chips = '';
+          if (item.statChanges) {
+            STAT_KEYS.forEach(function (k) {
+              var val = item.statChanges[k];
+              if (val) {
+                var cls = val > 0 ? 'score-pos' : 'score-neg';
+                chips += '<span class="' + cls + '">' + esc(k) + ': ' + (val > 0 ? '+' : '') + val + '</span>';
+              }
+            });
+          }
+          html += '<div class="log-item">' +
+            '<div class="log-top">' +
+              '<span>' + esc(item.title || ('Gün ' + item.day)) + '</span>' +
+              '<span style="font-size:11px;color:var(--text-muted);">+' + (item.xpGain || 0) + ' XP</span>' +
+            '</div>' +
+            '<div style="color:var(--text-main);line-height:1.45;">' + esc(item.notes || 'Açıklama girilmedi.') + '</div>' +
+            '<div class="log-chips">' + (chips || '<span class="muted-text">Stat değişimi yok</span>') + '</div>' +
+          '</div>';
+        });
+        wrap.innerHTML = html;
+      }
+
+      /* --- STAT DETAY MODALI --- */
+      function openStatDetail(statId) {
+        var key = KEY_BY_ID[statId];
+        if (!key) return;
+        var conf = STATS_CONFIG[key];
+        var stat = appState.stats[key];
+        var req = getXpRequiredForLevel(stat.level);
+        var effLvl = Math.max(1, stat.level + (stat.expectationOffset || 0));
+
+        document.getElementById('detailModalTitle').textContent = conf.icon + " " + conf.label + " • Sv. " + stat.level;
+
+        var html = '<div class="benchmark-box" style="margin-bottom:14px;">' +
+          '<div style="font-size:11px;color:var(--gold);font-weight:800;margin-bottom:4px;">GÜNCEL DURUM & BEKLENTİ</div>' +
+          '<div><strong>Toplam Puan:</strong> ' + (stat.score > 0 ? '+' : '') + stat.score + ' &nbsp;|&nbsp; <strong>XP:</strong> ' + stat.xp + '/' + req + ' &nbsp;|&nbsp; <strong>Rekor:</strong> Sv. ' + stat.recordLevel + '</div>' +
+          '<div style="margin-top:6px;color:var(--text-main);">' + esc(getExpectationText(key, effLvl)) + '</div>' +
+        '</div>';
+
+        html += '<div class="card-title" style="margin-bottom:8px;">Neden Kaç Puan Verdik?</div>';
+        if (!stat.history || stat.history.length === 0) {
+          html += '<p class="empty-note">Bu stat için henüz puan hareketi kaydedilmedi.</p>';
+        } else {
+          stat.history.slice().reverse().forEach(function (h) {
+            var cls = h.change > 0 ? 'score-pos' : 'score-neg';
+            html += '<div class="log-item">' +
+              '<div class="log-top">' +
+                '<span>' + esc(h.title || ('Gün ' + h.day)) + '</span>' +
+                '<span class="' + cls + '">' + (h.change > 0 ? '+' : '') + h.change + ' Puan</span>' +
+              '</div>' +
+              '<div style="color:var(--text-muted);font-size:11.5px;">' + esc(h.note || '') + '</div>' +
+            '</div>';
+          });
+        }
+
+        document.getElementById('detailModalBody').innerHTML = html;
+        document.getElementById('statDetailModal').classList.add('open');
+      }
+
+      function closeStatDetail() {
+        document.getElementById('statDetailModal').classList.remove('open');
+      }
+
+      /* --- BEKLENTİLER & KALİBRASYON --- */
+      function initExpectationSelect() {
+        var select = document.getElementById('expStatSelect');
+        var prev = select.value;
+        var html = '';
+        STAT_KEYS.forEach(function (k) {
+          html += '<option value="' + esc(k) + '">' + STATS_CONFIG[k].icon + ' ' + esc(k) + ' (Sv. ' + appState.stats[k].level + ')</option>';
+        });
+        select.innerHTML = html;
+        if (prev && STATS_CONFIG[prev]) {
+          select.value = prev;
+        }
+      }
+
+      function loadExpectationTest() {
+        var key = document.getElementById('expStatSelect').value || STAT_KEYS[0];
+        var stat = appState.stats[key];
+        var offset = stat.expectationOffset || 0;
+        var effLevel = Math.max(1, stat.level + offset);
+
+        document.getElementById('expCurrentLevel').textContent = "Sv. " + stat.level;
+        document.getElementById('expTotalScore').textContent = (stat.score > 0 ? '+' : '') + stat.score + " Puan";
+        document.getElementById('expOffsetLabel').textContent =
+          offset === 0 ? "Kalibrasyon: Standart" : "Kalibrasyon: " + (offset > 0 ? '+' : '') + offset + " Sv.";
+        document.getElementById('expBenchmarkText').textContent = getExpectationText(key, effLevel);
+
+        var wrap = document.getElementById('expHistoryContainer');
+        var list = appState.expectations[key] || [];
+        if (list.length === 0) {
+          wrap.innerHTML = '<p class="empty-note">Bu stat için henüz deneyim testi girilmedi.</p>';
+        } else {
+          var html = '';
+          list.slice().reverse().forEach(function (item) {
+            html += '<div class="log-item">' +
+              '<div class="log-top"><span>Seviye ' + item.level + ' Testi</span><span style="font-size:10px;color:var(--text-muted);">' + esc(item.date) + '</span></div>' +
+              '<div><strong style="color:var(--teal);">Sonuç:</strong> ' + esc(item.assessment) + '</div>' +
+              (item.notes ? '<div style="color:var(--text-muted);margin-top:3px;font-style:italic;">"' + esc(item.notes) + '"</div>' : '') +
+            '</div>';
+          });
+          wrap.innerHTML = html;
+        }
+      }
+
+      function setExpAssessment(mode) {
+        selectedAssessment = mode;
+        document.getElementById('assess-under').className = 'assess-btn' + (mode === 'under' ? ' selected-under' : '');
+        document.getElementById('assess-meet').className = 'assess-btn' + (mode === 'meet' ? ' selected-meet' : '');
+        document.getElementById('assess-over').className = 'assess-btn' + (mode === 'over' ? ' selected-over' : '');
+      }
+
+      function shiftExpectationLevel(delta) {
+        var key = document.getElementById('expStatSelect').value || STAT_KEYS[0];
+        var stat = appState.stats[key];
+        stat.expectationOffset = (stat.expectationOffset || 0) + delta;
+        saveState();
+        loadExpectationTest();
+        showToast(key + " beklenti seviyesi kalibre edildi.");
+      }
+
+      function saveExpectationRecord() {
+        var key = document.getElementById('expStatSelect').value || STAT_KEYS[0];
+        var stat = appState.stats[key];
+        var notes = document.getElementById('expNotesInput').value.trim();
+        var labelMap = {
+          under: "Zorlanıyorum (Beklentinin Altında)",
+          meet: "Uyumluyum (Beklenti Karşılandı)",
+          over: "Aşıyorum (Beklentinin Üstünde)"
+        };
+
+        if (!appState.expectations[key]) appState.expectations[key] = [];
+        appState.expectations[key].push({
+          level: stat.level,
+          assessment: labelMap[selectedAssessment] || labelMap.meet,
+          notes: notes,
+          date: new Date().toLocaleDateString('tr-TR')
+        });
+
+        document.getElementById('expNotesInput').value = '';
+        saveState();
+        loadExpectationTest();
+        showToast(key + " deneyim kaydı eklendi.");
+      }
+
+      /* --- CORE MOTOR: GÜNLÜK İŞLEME (ARTMA + SEVİYE DÜŞME) --- */
+      function normalizeStatKey(rawKey) {
+        if (STATS_CONFIG[rawKey]) return rawKey;
+        var up = String(rawKey).trim().toUpperCase();
+        if (STATS_CONFIG[up]) return up;
+        var map = {
+          "ZIHIN": "ZİHİN",
+          "IRADE": "İRADE",
+          "BAGLAR": "BAĞLAR",
+          "VIZYON": "VİZYON",
+          "COCUKSU RUH": "ÇOCUKSU RUH",
+          "COCUKSU_RUH": "ÇOCUKSU RUH"
+        };
+        return map[up] || null;
+      }
+
+      function processDayUpdate(update) {
+        appState.currentDay += 1;
+        var cleanChanges = {};
+        var statLevelEvents = [];
+
+        var incoming = update.statChanges || {};
+        Object.keys(incoming).forEach(function (rawK) {
+          var key = normalizeStatKey(rawK);
+          if (!key) return;
+          var delta = Number(incoming[rawK]) || 0;
+          cleanChanges[key] = delta;
+          if (delta === 0) return;
+
+          var stat = appState.stats[key];
+          var oldLvl = stat.level;
+          stat.score += delta;
+
+          /* Pozitif puan +2x XP verir, negatif puan XP düşürür ve seviye düşürebilir */
+          stat.xp += delta > 0 ? delta * 2 : delta * 2;
+
+          /* Seviye Atlama */
+          while (stat.xp >= getXpRequiredForLevel(stat.level)) {
+            stat.xp -= getXpRequiredForLevel(stat.level);
+            stat.level += 1;
+          }
+
+          /* Seviye Düşme (De-level) */
+          while (stat.xp < 0 && stat.level > 1) {
+            stat.level -= 1;
+            stat.xp += getXpRequiredForLevel(stat.level);
+          }
+          if (stat.xp < 0) stat.xp = 0;
+
+          if (stat.level > stat.recordLevel) {
+            stat.recordLevel = stat.level;
+          }
+          if (stat.level > oldLvl) {
+            statLevelEvents.push(key + " Sv." + stat.level + " ↑");
+          } else if (stat.level < oldLvl) {
+            statLevelEvents.push(key + " Sv." + stat.level + " ↓");
+          }
+
+          stat.history.push({
+            day: appState.currentDay,
+            title: update.title || ("Gün " + appState.currentDay),
+            change: delta,
+            score: stat.score,
+            note: update.notes || ""
+          });
+        });
+
+        /* Durum Etkileri */
+        if (update.statusText) {
+          var items = String(update.statusText).split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+          items.forEach(function (item) {
+            if (appState.statuses.indexOf(item) === -1) {
+              appState.statuses.push(item);
+            }
+          });
+        } else if (Array.isArray(update.statuses)) {
+          update.statuses.forEach(function (item) {
+            if (item && appState.statuses.indexOf(item) === -1) {
+              appState.statuses.push(item);
             }
           });
         }
-        
-        row.innerHTML = `
-          <div class="flex justify-between items-center font-bold text-amber-300 border-b border-amber-500/10 pb-1 mb-1">
-            <span>${entry.title || 'Günlük Giriş'}</span>
-            <span class="text-[10px] text-stone-400">+${entry.xpGain || 0} XP</span>
-          </div>
-          <div class="text-[11px] mb-1 leading-relaxed">${entry.notes || ''}</div>
-          <div class="flex flex-wrap gap-1 text-[10px] bg-teal-950/80 p-1 rounded border border-teal-500/10 mt-1">
-            ${statChangesStr || '<span class="text-stone-400">Stat değişimi yok</span>'}
-          </div>
-        `;
-        container.appendChild(row);
-      });
-    }
 
-    // --- TAB SWITCHING ---
-    function switchTab(tabId) {
-      ['tab-stats', 'tab-expectations', 'tab-log'].forEach(id => {
-        document.getElementById(id).classList.add('hidden');
-        document.getElementById('btn-' + id).className = 'flex-1 py-2 text-center text-xs font-bold rounded-lg transition text-stone-400 hover:text-amber-300';
-      });
-      document.getElementById(tabId).classList.remove('hidden');
-      document.getElementById('btn-' + tabId).className = 'flex-1 py-2 text-center text-xs font-bold rounded-lg transition text-amber-400 bg-teal-900/80 border border-amber-500/30';
-    }
-
-    // --- EXPECTATIONS TAB LOGIC ---
-    function initExpectationTab() {
-      const select = document.getElementById('expStatSelect');
-      select.innerHTML = '';
-      Object.keys(STATS_CONFIG).forEach(k => {
-        const option = document.createElement('option');
-        option.value = k;
-        option.innerText = `${STATS_CONFIG[k].label} (Sv. ${appState.stats[k].level})`;
-        select.appendChild(option);
-      });
-      loadExpectationTest();
-    }
-
-    let selectedAssessment = 'Uyum Sağlıyorum (Beklenti Karşılandı)';
-
-    function loadExpectationTest() {
-      const statKey = document.getElementById('expStatSelect').value;
-      const stat = appState.stats[statKey];
-      document.getElementById('expCurrentLevel').innerText = `Sv. ${stat.level}`;
-      document.getElementById('expTotalScore').innerText = `${stat.score} Puan`;
-      
-      const benchmarkText = getExpectationText(statKey, stat.level);
-      document.getElementById('expBenchmarkText').innerText = benchmarkText;
-      
-      // Load assessment history
-      const historyContainer = document.getElementById('expHistoryContainer');
-      historyContainer.innerHTML = '';
-      
-      const statExpHistory = appState.expectations[statKey] || [];
-      if (statExpHistory.length === 0) {
-        historyContainer.innerHTML = '<p class="text-stone-400 italic">Bu stat için henüz kalibrasyon testi yapılmadı.</p>';
-      } else {
-        statExpHistory.slice().reverse().forEach(h => {
-          const item = document.createElement('div');
-          item.className = 'p-2 bg-teal-950/80 rounded border border-teal-500/20 leading-tight';
-          item.innerHTML = `
-            <div class="flex justify-between font-bold text-amber-300">
-              <span>Seviye ${h.level} Testi</span>
-              <span class="text-[9px] text-stone-400">${h.date || ''}</span>
-            </div>
-            <div class="text-stone-200 mt-0.5"><span class="text-amber-400 font-medium">Durum:</span> ${h.assessment}</div>
-            ${h.notes ? `<div class="text-stone-400 italic text-[10px] mt-0.5">"${h.notes}"</div>` : ''}
-          `;
-          historyContainer.appendChild(item);
+        appState.history.push({
+          day: appState.currentDay,
+          title: update.title || ("Gün " + appState.currentDay),
+          xpGain: Number(update.xpGain) || 0,
+          statChanges: cleanChanges,
+          notes: update.notes || ""
         });
-      }
-    }
 
-    function setExpAssessment(val) {
-      selectedAssessment = val;
-      ['btn-assess-under', 'btn-assess-meet', 'btn-assess-over'].forEach(id => {
-        document.getElementById(id).classList.remove('ring-2', 'ring-amber-400');
-      });
-      if (val.includes('Zorlanıyorum')) document.getElementById('btn-assess-under').classList.add('ring-2', 'ring-amber-400');
-      if (val.includes('Uyum')) document.getElementById('btn-assess-meet').classList.add('ring-2', 'ring-amber-400');
-      if (val.includes('Rahatım')) document.getElementById('btn-assess-over').classList.add('ring-2', 'ring-amber-400');
-    }
+        saveState();
+        renderAll();
 
-    function saveExpectationRecord() {
-      const statKey = document.getElementById('expStatSelect').value;
-      const stat = appState.stats[statKey];
-      const notes = document.getElementById('expNotesInput').value.trim();
-      
-      if (!appState.expectations[statKey]) {
-        appState.expectations[statKey] = [];
-      }
-      
-      appState.expectations[statKey].push({
-        level: stat.level,
-        assessment: selectedAssessment,
-        notes: notes,
-        date: new Date().toLocaleDateString('tr-TR')
-      });
-      
-      document.getElementById('expNotesInput').value = '';
-      saveToLocalStorage();
-      loadExpectationTest();
-      alert(`${STATS_CONFIG[statKey].label} Seviye ${stat.level} Deneyim Testi Kaydedildi!`);
-    }
-
-    // --- ADD ENTRY FORM ---
-    function initAddEntryForm() {
-      const container = document.getElementById('statChangeInputs');
-      container.innerHTML = '';
-      Object.keys(STATS_CONFIG).forEach(k => {
-        const item = document.createElement('div');
-        item.className = 'flex items-center justify-between text-xs py-0.5';
-        item.innerHTML = `
-          <span class="text-stone-300 text-[10px]">${STATS_CONFIG[k].label}:</span>
-          <input type="number" id="mod-${k}" value="0" class="w-12 bg-teal-900 border border-amber-500/20 rounded text-center text-stone-200">
-        `;
-        container.appendChild(item);
-      });
-    }
-    setTimeout(initAddEntryForm, 100);
-
-    function addNewEntry() {
-      const title = document.getElementById('entryTitle').value.trim() || `Gün ${appState.currentDay + 1}`;
-      const xpGain = parseInt(document.getElementById('entryXp').value) || 0;
-      const notes = document.getElementById('entryNotes').value.trim();
-      const statusText = document.getElementById('entryStatus').value.trim();
-      
-      const statChanges = {};
-      Object.keys(STATS_CONFIG).forEach(k => {
-        const val = parseInt(document.getElementById(`mod-${k}`).value) || 0;
-        statChanges[k] = val;
-      });
-      
-      processDayUpdate({
-        title,
-        xpGain,
-        statChanges,
-        notes,
-        statusText
-      });
-      
-      // Clear inputs
-      document.getElementById('entryTitle').value = '';
-      document.getElementById('entryNotes').value = '';
-      document.getElementById('entryStatus').value = '';
-      Object.keys(STATS_CONFIG).forEach(k => {
-        document.getElementById(`mod-${k}`).value = '0';
-      });
-      alert(`${title} Başarıyla Kaydedildi!`);
-    }
-
-    // --- PROCESS DAY UPDATE (CORE ENGINE) ---
-    function processDayUpdate(update) {
-      appState.currentDay += 1;
-      
-      // Update stat scores and stat levels
-      Object.keys(update.statChanges).forEach(key => {
-        if (appState.stats[key]) {
-          const oldScore = appState.stats[key].score;
-          const delta = update.statChanges[key];
-          appState.stats[key].score += delta;
-          
-          // XP processing
-          if (delta > 0) {
-            appState.stats[key].xp += delta * 2; // delta gives stat XP
-          } else if (delta < 0) {
-            appState.stats[key].xp += delta; // loses stat XP
-          }
-          
-          // Stat Level-Up / Level-Down logic (Unlimited)
-          let currentLevel = appState.stats[key].level;
-          let reqXp = getXpRequiredForStatLevel(currentLevel);
-          
-          // Level up check
-          while (appState.stats[key].xp >= reqXp) {
-            appState.stats[key].xp -= reqXp;
-            currentLevel += 1;
-            reqXp = getXpRequiredForStatLevel(currentLevel);
-          }
-          
-          // Level down check
-          while (appState.stats[key].xp < 0 && currentLevel > 1) {
-            currentLevel -= 1;
-            const prevReq = getXpRequiredForStatLevel(currentLevel);
-            appState.stats[key].xp += prevReq;
-          }
-          if (appState.stats[key].xp < 0) appState.stats[key].xp = 0;
-          
-          appState.stats[key].level = currentLevel;
-          if (currentLevel > appState.stats[key].recordLevel) {
-            appState.stats[key].recordLevel = currentLevel;
-          }
-          
-          if (!appState.stats[key].history) appState.stats[key].history = [];
-          appState.stats[key].history.push({ day: appState.currentDay, change: delta, score: appState.stats[key].score });
-        }
-      });
-      
-      // Update status badges
-      if (update.statusText) {
-        const parts = update.statusText.split(',').map(s => s.trim()).filter(Boolean);
-        parts.forEach(p => {
-          if (!appState.statuses.includes(p)) appState.statuses.push(p);
-        });
-      }
-      
-      // Save entry to ledger
-      appState.history.push({
-        day: appState.currentDay,
-        title: update.title,
-        xpGain: update.xpGain,
-        statChanges: update.statChanges,
-        notes: update.notes
-      });
-      
-      saveToLocalStorage();
-      renderStats();
-      renderStatus();
-      renderHistory();
-      updateCharacterProgress();
-      initExpectationTab();
-      if (radarChartInstance) updateRadarChart();
-    }
-
-    // --- SYNC MODAL & DATA BRIDGE ---
-    function toggleSyncModal() {
-      const modal = document.getElementById('syncModal');
-      modal.classList.toggle('hidden');
-      if (!modal.classList.contains('hidden')) {
-        updateSyncArea();
-      }
-    }
-
-    function updateSyncArea() {
-      const exportData = {
-        saveState: {
-          character: appState.character,
-          statsSummary: Object.keys(appState.stats).map(k => ({
-            stat: k,
-            score: appState.stats[k].score,
-            level: appState.stats[k].level,
-            xp: appState.stats[k].xp
-          })),
-          currentDay: appState.currentDay,
-          statuses: appState.statuses
-        }
-      };
-      document.getElementById('syncExportArea').value = JSON.stringify(exportData, null, 2);
-    }
-
-    function copySyncData() {
-      const area = document.getElementById('syncExportArea');
-      area.select();
-      document.execCommand('copy');
-      alert("JSON verisi kopyalandı! Sohbete doğrudan yapıştırabilirsin.");
-    }
-
-    function importSyncData() {
-      const raw = document.getElementById('syncImportArea').value.trim();
-      if (!raw) return;
-      try {
-        const data = JSON.parse(raw);
-        if (data.daily_update) {
-          processDayUpdate(data.daily_update);
-          alert("Giriş başarıyla işlendi ve güncellendi!");
-          toggleSyncModal();
-          document.getElementById('syncImportArea').value = '';
-        } else if (data.saveState) {
-          appState = Object.assign(appState, data.saveState);
-          saveToLocalStorage();
-          window.location.reload();
+        if (statLevelEvents.length > 0) {
+          showToast("Seviye Değişimi: " + statLevelEvents.join(" • "));
         } else {
-          processDayUpdate(data);
-          alert("Giriş işlendi!");
-          toggleSyncModal();
+          showToast((update.title || ("Gün " + appState.currentDay)) + " kaydedildi!");
         }
-      } catch (e) {
-        alert("Geçersiz JSON formatı! Lütfen kontrol edin.");
       }
-    }
 
-    function downloadBackup() {
-      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `yolcu_rpg_backup_day${appState.currentDay}.json`;
-      a.click();
-    }
+      function addNewEntry() {
+        var title = document.getElementById('entryTitle').value.trim() || ("Gün " + (appState.currentDay + 1));
+        var xpGain = parseInt(document.getElementById('entryXp').value, 10) || 0;
+        var statusText = document.getElementById('entryStatus').value.trim();
+        var notes = document.getElementById('entryNotes').value.trim();
 
-    function resetToZero() {
-      if (confirm("Uygulamayı tamamen sıfırlamak istiyor musunuz? Tüm verileriniz silinecektir!")) {
-        localStorage.removeItem('yolcu_rpg_state_v3');
-        window.location.reload();
+        var statChanges = {};
+        STAT_KEYS.forEach(function (k) {
+          var el = document.getElementById('mod-' + STATS_CONFIG[k].id);
+          statChanges[k] = el ? (parseInt(el.value, 10) || 0) : 0;
+        });
+
+        processDayUpdate({
+          title: title,
+          xpGain: xpGain,
+          statChanges: statChanges,
+          statusText: statusText,
+          notes: notes
+        });
+
+        document.getElementById('entryTitle').value = '';
+        document.getElementById('entryStatus').value = '';
+        document.getElementById('entryNotes').value = '';
+        STAT_KEYS.forEach(function (k) {
+          var el = document.getElementById('mod-' + STATS_CONFIG[k].id);
+          if (el) el.value = '0';
+        });
       }
-    }
 
-    // --- RENAME CHARACTER ---
-    function renameCharacter() {
-      const n = prompt("Karakter Adı:", appState.character.name);
-      if (n) {
-        appState.character.name = n;
-        saveToLocalStorage();
-        updateCharacterProgress();
+      /* --- SVG RADAR GRAFİĞİ (HARİCİ KÜTÜPHANESİZ) --- */
+      function renderRadarSvg() {
+        var size = 300;
+        var cx = 150;
+        var cy = 150;
+        var maxR = 100;
+        var count = STAT_KEYS.length;
+
+        var values = STAT_KEYS.map(function (k) {
+          var s = appState.stats[k];
+          return Math.max(0.5, s.level + s.score * 0.15);
+        });
+        var maxVal = Math.max.apply(null, values.concat([4]));
+
+        var svg = '<svg viewBox="0 0 ' + size + ' ' + size + '" width="100%" style="max-width:300px;height:auto;">';
+
+        /* Ağ halkaları */
+        [0.25, 0.5, 0.75, 1].forEach(function (ratio) {
+          var pts = [];
+          for (var i = 0; i < count; i++) {
+            var angle = (Math.PI * 2 * i) / count - Math.PI / 2;
+            pts.push((cx + Math.cos(angle) * maxR * ratio).toFixed(1) + ',' + (cy + Math.sin(angle) * maxR * ratio).toFixed(1));
+          }
+          svg += '<polygon points="' + pts.join(' ') + '" fill="none" stroke="rgba(224,185,86,0.22)" stroke-width="1"/>';
+        });
+
+        /* Eksen çizgileri & etiketler */
+        var dataPts = [];
+        for (var j = 0; j < count; j++) {
+          var ang = (Math.PI * 2 * j) / count - Math.PI / 2;
+          var x2 = cx + Math.cos(ang) * maxR;
+          var y2 = cy + Math.sin(ang) * maxR;
+          svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="rgba(224,185,86,0.2)" stroke-width="1"/>';
+
+          var lx = cx + Math.cos(ang) * (maxR + 24);
+          var ly = cy + Math.sin(ang) * (maxR + 18);
+          var shortLbl = STAT_KEYS[j] === 'ÇOCUKSU RUH' ? 'ÇOCUKSU' : STAT_KEYS[j];
+          svg += '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" fill="#f3eedd" font-size="9.5" font-weight="700" text-anchor="middle" dominant-baseline="middle">' + esc(shortLbl) + '</text>';
+
+          var r = (values[j] / maxVal) * maxR;
+          dataPts.push((cx + Math.cos(ang) * r).toFixed(1) + ',' + (cy + Math.sin(ang) * r).toFixed(1));
+        }
+
+        /* Veri poligonu */
+        svg += '<polygon points="' + dataPts.join(' ') + '" fill="rgba(45,212,191,0.28)" stroke="#e0b956" stroke-width="2.2"/>';
+
+        /* Noktalar */
+        dataPts.forEach(function (pt) {
+          var p = pt.split(',');
+          svg += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.5" fill="#34d399" stroke="#ffffff" stroke-width="1"/>';
+        });
+
+        svg += '</svg>';
+        document.getElementById('radarSvgWrap').innerHTML = svg;
+
+        var sorted = STAT_KEYS.slice().sort(function (a, b) {
+          return appState.stats[b].score - appState.stats[a].score;
+        });
+        document.getElementById('radarSummaryText').textContent =
+          "En Güçlü: " + sorted[0] + " (" + appState.stats[sorted[0]].score + ")  •  Odak Gereken: " + sorted[sorted.length - 1] + " (" + appState.stats[sorted[sorted.length - 1]].score + ")";
       }
-    }
 
-    // --- PORTRAIT GIF/PHOTO LOADER ---
-    document.getElementById('portraitInput').onchange = function(e) {
-      const file = e.target.files[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = function(evt) {
-          document.getElementById('charPortrait').src = evt.target.result;
-          appState.character.portrait = evt.target.result;
-          saveToLocalStorage();
+      /* --- SEKME & MODALLAR --- */
+      function switchTab(tabName) {
+        ['stats', 'expectations', 'log'].forEach(function (name) {
+          document.getElementById('pane-' + name).classList.toggle('active', name === tabName);
+          document.getElementById('tab-btn-' + name).classList.toggle('active', name === tabName);
+          document.getElementById('nav-' + name).classList.toggle('active', name === tabName);
+        });
+        document.getElementById('nav-sync').classList.remove('active');
+      }
+
+      function toggleRadarModal() {
+        var el = document.getElementById('radarModal');
+        var opening = !el.classList.contains('open');
+        el.classList.toggle('open');
+        if (opening) renderRadarSvg();
+      }
+
+      function toggleSyncModal() {
+        var el = document.getElementById('syncModal');
+        el.classList.toggle('open');
+        if (el.classList.contains('open')) updateSyncArea();
+      }
+
+      function toggleStatusModal() {
+        document.getElementById('statusModal').classList.toggle('open');
+      }
+
+      function backdropClose(e, id) {
+        if (e.target.id === id) {
+          document.getElementById(id).classList.remove('open');
+        }
+      }
+
+      function submitStatus() {
+        var type = document.getElementById('statusType').value;
+        var name = document.getElementById('statusName').value.trim();
+        if (!name) return;
+        appState.statuses.push("[" + type + "] " + name);
+        document.getElementById('statusName').value = '';
+        saveState();
+        renderStatuses();
+        toggleStatusModal();
+        showToast("Durum eklendi.");
+      }
+
+      function removeStatus(idx) {
+        appState.statuses.splice(idx, 1);
+        saveState();
+        renderStatuses();
+      }
+
+      function renameCharacter() {
+        var name = prompt("Karakter Adı:", appState.character.name);
+        if (name && name.trim()) {
+          appState.character.name = name.trim();
+          saveState();
+          renderHero();
+        }
+      }
+
+      /* --- VERİ KÖPRÜSÜ --- */
+      function updateSyncArea() {
+        var summary = {
+          app: "LifeRPG",
+          currentDay: appState.currentDay,
+          character: appState.character,
+          stats: STAT_KEYS.map(function (k) {
+            return {
+              stat: k,
+              score: appState.stats[k].score,
+              level: appState.stats[k].level,
+              xp: appState.stats[k].xp,
+              recordLevel: appState.stats[k].recordLevel
+            };
+          }),
+          statuses: appState.statuses
         };
-        reader.readAsDataURL(file);
+        document.getElementById('syncExportArea').value = JSON.stringify(summary, null, 2);
       }
-    };
 
-    // --- RADAR CHART ---
-    let radarChartInstance = null;
-    function toggleRadarModal() {
-      const modal = document.getElementById('radarModal');
-      modal.classList.toggle('hidden');
-      if (!modal.classList.contains('hidden')) {
-        setTimeout(updateRadarChart, 100);
-      }
-    }
-
-    function initRadarChart() {
-      const ctx = document.getElementById('radarChart').getContext('2d');
-      const labels = Object.keys(STATS_CONFIG).map(k => STATS_CONFIG[k].label);
-      const data = labels.map(l => 0);
-      
-      radarChartInstance = new Chart(ctx, {
-        type: 'radar',
-        data: {
-          labels: labels,
-          datasets: [{
-            label: 'Seviye & Stat Dengesi',
-            data: data,
-            backgroundColor: 'rgba(212, 175, 55, 0.25)',
-            borderColor: '#d4af37',
-            pointBackgroundColor: '#2dd4bf',
-            pointBorderColor: '#ffffff',
-            borderWidth: 2
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          scales: {
-            r: {
-              angleLines: { color: 'rgba(212, 175, 55, 0.2)' },
-              grid: { color: 'rgba(212, 175, 55, 0.15)' },
-              pointLabels: { color: '#f0ebd8', font: { size: 10, family: 'Quicksand' } },
-              ticks: { display: false },
-              suggestedMin: 0,
-              suggestedMax: 10
-            }
-          },
-          plugins: { legend: { display: false } }
+      function copySyncData() {
+        var text = document.getElementById('syncExportArea').value;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast("JSON kopyalandı!");
+          }).catch(function () {
+            fallbackCopy(text);
+          });
+        } else {
+          fallbackCopy(text);
         }
-      });
-    }
-
-    function updateRadarChart() {
-      if (!radarChartInstance) return;
-      const data = Object.keys(STATS_CONFIG).map(k => appState.stats[k].level + (appState.stats[k].score * 0.1));
-      radarChartInstance.data.datasets[0].data = data;
-      const maxVal = Math.max(...data, 5);
-      radarChartInstance.options.scales.r.suggestedMax = maxVal + 1;
-      radarChartInstance.update();
-    }
-
-    // --- ANIMATED PARTICLES ---
-    function buildParticles() {
-      const container = document.getElementById('particle-container');
-      for (let i = 0; i < 20; i++) {
-        const p = document.createElement('div');
-        p.className = 'particle';
-        p.style.left = `${Math.random() * 100}vw`;
-        p.style.top = `${Math.random() * -20}px`;
-        p.style.width = `${Math.random() * 4 + 2}px`;
-        p.style.height = p.style.width;
-        p.style.animationDuration = `${Math.random() * 4 + 4}s`;
-        p.style.animationDelay = `${Math.random() * 5}s`;
-        container.appendChild(p);
       }
-    }
+
+      function fallbackCopy(text) {
+        var area = document.getElementById('syncExportArea');
+        area.focus();
+        area.select();
+        document.execCommand('copy');
+        showToast("JSON kopyalandı!");
+      }
+
+      function importSyncData() {
+        var raw = document.getElementById('syncImportArea').value.trim();
+        if (!raw) {
+          showToast("Önce JSON verisini yapıştır.");
+          return;
+        }
+        try {
+          var data = JSON.parse(raw);
+          if (data.daily_update) {
+            processDayUpdate(data.daily_update);
+          } else if (data.statChanges) {
+            processDayUpdate(data);
+          } else if (data.stats && data.character) {
+            appState = Object.assign(createDefaultState(), data);
+            saveState();
+            renderAll();
+            showToast("Tam yedek yüklendi!");
+          } else {
+            showToast("Tanınmayan JSON formatı.");
+            return;
+          }
+          document.getElementById('syncImportArea').value = '';
+          toggleSyncModal();
+        } catch (e) {
+          showToast("JSON format hatası: Lütfen metni kontrol et.");
+        }
+      }
+
+      function downloadBackup() {
+        var blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = "liferpg_yedek_gun" + appState.currentDay + ".json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Yedek indirildi.");
+      }
+
+      function triggerBackupRestore() {
+        document.getElementById('backupFileInput').click();
+      }
+
+      function resetToZero() {
+        if (confirm("Tüm veriler sıfırlanacak (Sıfır Model). Emin misin?")) {
+          localStorage.removeItem(STORAGE_KEY);
+          appState = createDefaultState();
+          renderAll();
+          toggleSyncModal();
+          showToast("Uygulama sıfırlandı.");
+        }
+      }
+
+      /* --- PARILTILAR --- */
+      function initParticles() {
+        var wrap = document.getElementById('particles');
+        var html = '';
+        for (var i = 0; i < 16; i++) {
+          var left = Math.random() * 100;
+          var size = (Math.random() * 3 + 2).toFixed(1);
+          var dur = (Math.random() * 7 + 8).toFixed(1);
+          var delay = (Math.random() * 8).toFixed(1);
+          html += '<div class="mote" style="left:' + left.toFixed(1) + '%;width:' + size + 'px;height:' + size + 'px;animation-duration:' + dur + 's;animation-delay:-' + delay + 's;"></div>';
+        }
+        wrap.innerHTML = html;
+      }
+
+      /* --- GLOBAL FONKSİYON BAĞLANTILARI --- */
+      window.switchTab = switchTab;
+      window.toggleRadarModal = toggleRadarModal;
+      window.toggleSyncModal = toggleSyncModal;
+      window.toggleStatusModal = toggleStatusModal;
+      window.backdropClose = backdropClose;
+      window.submitStatus = submitStatus;
+      window.removeStatus = removeStatus;
+      window.renameCharacter = renameCharacter;
+      window.openStatDetail = openStatDetail;
+      window.closeStatDetail = closeStatDetail;
+      window.loadExpectationTest = loadExpectationTest;
+      window.setExpAssessment = setExpAssessment;
+      window.shiftExpectationLevel = shiftExpectationLevel;
+      window.saveExpectationRecord = saveExpectationRecord;
+      window.addNewEntry = addNewEntry;
+      window.copySyncData = copySyncData;
+      window.importSyncData = importSyncData;
+      window.downloadBackup = downloadBackup;
+      window.triggerBackupRestore = triggerBackupRestore;
+      window.resetToZero = resetToZero;
+      window.clearPortrait = clearPortrait;
+
+      /* --- BAŞLATMA --- */
+      document.addEventListener('DOMContentLoaded', function () {
+        loadState();
+        initParticles();
+        buildStatModifierInputs();
+        renderAll();
+        loadPortraitMedia();
+
+        document.getElementById('portraitInput').addEventListener('change', function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          renderPortraitBlob(file, file.type);
+          savePortraitMedia(file, file.type);
+          showToast("Portre kaydedildi!");
+          e.target.value = '';
+        });
+
+        document.getElementById('backupFileInput').addEventListener('change', function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function (evt) {
+            try {
+              var parsed = JSON.parse(evt.target.result);
+              if (parsed.stats && parsed.character) {
+                appState = Object.assign(createDefaultState(), parsed);
+                saveState();
+                renderAll();
+                toggleSyncModal();
+                showToast("Yedek dosyası yüklendi!");
+              } else {
+                showToast("Geçersiz yedek dosyası.");
+              }
+            } catch (err) {
+              showToast("Dosya okunamadı.");
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+      });
+    })();
   </script>
 </body>
 </html>
